@@ -1,7 +1,7 @@
 {
   "name": "suben",
-  "version": "0.1.0",
-  "description": "Explicitly invoked, in-depth systems analysis that clarifies goals, broadens knowledge and options, and recommends solutions while leaving implementation decisions to the user.",
+  "version": "0.2.0",
+  "description": "Explicitly invoked first-principles and systems analysis grounded in domain knowledge, primary evidence, alternative solutions, and independent validation; implementation remains a separate decision.",
   "author": {
     "name": "antu58",
     "url": "https://github.com/antu58"
@@ -14,13 +14,15 @@
     "problem-framing",
     "root-cause-analysis",
     "decision-making",
-    "double-loop-learning"
+    "double-loop-learning",
+    "first-principles",
+    "evidence-based-analysis"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "溯本",
-    "shortDescription": "深入审视目标与系统，拓展知识和方案视野，寻找整体最优解",
-    "longDescription": "仅主动调用时启用。深入澄清最终目标、检验问题定义、追溯系统因果，补充领域知识并比较实质不同的方案，结合长期影响提出最优方案建议。调用即要求深入分析；是否实施、何时实施和实施范围由用户决定。",
+    "shortDescription": "以第一性原理审视问题，补足知识与原始证据，推导方案并检验结果",
+    "longDescription": "仅主动调用时启用。以第一性原理为推理主轴，补足领域知识与原始证据，检查系统因果和长期影响，比较实质不同的方案并明确独立验证办法。追求更深入而非更大的分析；是否实施、何时实施和实施范围由用户决定。",
     "developerName": "antu58",
     "category": "Productivity",
     "capabilities": [
@@ -28,7 +30,7 @@
     ],
     "websiteURL": "https://github.com/antu58/myskills",
     "defaultPrompt": [
-      "使用 $suben 深入分析当前问题，拓展我的知识和方案视野，提出符合整体目标的最优方案建议；是否实施及实施范围由我决定。",
+      "使用 $suben 补足领域知识与原始证据，从目标和基本事实推导方案并提出验证办法；是否实施及实施范围由我决定。",
       "使用 $suben 重新审视这套方案的目标、系统机制和长期代价，比较值得考虑的替代路径。"
     ]
   }
