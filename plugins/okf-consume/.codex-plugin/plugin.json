@@ -1,0 +1,27 @@
+{
+  "name": "okf-consume",
+  "version": "0.3.0",
+  "description": "Read, search, and answer questions from Chinese-first OKF v0.3 project documentation bundles with trust tiers, freshness, provenance, and conflict resolution.",
+  "author": {
+    "name": "antu58",
+    "url": "https://github.com/antu58"
+  },
+  "homepage": "https://github.com/antu58/myskills",
+  "repository": "https://github.com/antu58/myskills",
+  "license": "MIT",
+  "keywords": ["okf", "okf-v0.3", "knowledge-base", "search", "trust", "audit"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "OKF 文档检索与审查",
+    "shortDescription": "从 OKF v0.3 项目知识库检索问答，并汇报可信层级、时效与冲突",
+    "longDescription": "只读检索与问答 Skill：按目录索引或扫描脚本精准定位 OKF 概念文档，回答项目架构、接口、数据、排障与指标问题，自动标注可信层级（人工已核验/程序确认/未核验）、状态、过期状态、来源依据与知识盲区。",
+    "developerName": "antu58",
+    "category": "Productivity",
+    "capabilities": ["Read"],
+    "websiteURL": "https://github.com/antu58/myskills",
+    "defaultPrompt": [
+      "使用 $okf-consume 查询当前 OKF 文档库中关于这个模块/接口的说明，并告诉我是否已核验或过期。",
+      "使用 $okf-consume 巡检当前 OKF 文档库中哪些文档已过期、已废弃或尚未人工核验。"
+    ]
+  }
+}

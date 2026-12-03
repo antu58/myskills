@@ -5,10 +5,22 @@
   },
   "plugins": [
     {
-      "name": "okf-project-docs",
+      "name": "okf-generate",
       "source": {
         "source": "local",
-        "path": "./plugins/okf-project-docs"
+        "path": "./plugins/okf-generate"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "okf-consume",
+      "source": {
+        "source": "local",
+        "path": "./plugins/okf-consume"
       },
       "policy": {
         "installation": "AVAILABLE",

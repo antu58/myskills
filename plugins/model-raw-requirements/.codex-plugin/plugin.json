@@ -1,7 +1,7 @@
 {
   "name": "model-raw-requirements",
-  "version": "0.1.0",
-  "description": "Turn fragmented requirements into a reviewable Chinese-first OKF business-model bundle.",
+  "version": "0.2.0",
+  "description": "Turn fragmented requirements into a reviewable Chinese-first OKF v0.3 business-model bundle.",
   "author": {
     "name": "antu58",
     "url": "https://github.com/antu58"

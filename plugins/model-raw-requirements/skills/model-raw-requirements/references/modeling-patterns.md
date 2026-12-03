@@ -140,4 +140,4 @@ docs/okf/
     source-materials.md
 ```
 
-Keep model files focused and cross-linked. Follow `okf-project-docs` for frontmatter, indexes, log ordering, citations, link style, compatibility, and validation. Existing non-OKF documentation may be cited or summarized as source material but must not replace this bundle structure.
+Keep model files focused and cross-linked. Follow `okf-generate` (OKF v0.3) for frontmatter, provenance `sources` and footnotes, indexes, log ordering, relative body links, compatibility, and validation. Existing non-OKF documentation may be cited or summarized as source material but must not replace this bundle structure.

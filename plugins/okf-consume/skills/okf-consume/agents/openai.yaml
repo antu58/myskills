@@ -1,0 +1,4 @@
+interface:
+  display_name: "OKF 文档检索与审查"
+  short_description: "只读检索 OKF v0.3 项目文档，汇报来源、可信层级、过期状态与冲突"
+  default_prompt: "Use $okf-consume to answer questions from an OKF documentation bundle and report trust tier, status, freshness, and citations."

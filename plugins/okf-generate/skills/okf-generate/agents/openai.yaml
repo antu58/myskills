@@ -1,0 +1,4 @@
+interface:
+  display_name: "OKF 文档生成与维护"
+  short_description: "按 OKF v0.3 规范创建、更新、迁移和校验中文优先的项目文档"
+  default_prompt: "Use $okf-generate to create, update, migrate, or validate a Chinese-first OKF v0.3 project documentation bundle."

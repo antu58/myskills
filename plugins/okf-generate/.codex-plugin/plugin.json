@@ -1,0 +1,27 @@
+{
+  "name": "okf-generate",
+  "version": "0.3.0",
+  "description": "Create, maintain, migrate, and validate Chinese-first OKF v0.3 project documentation bundles with provenance, trust, and lifecycle metadata.",
+  "author": {
+    "name": "antu58",
+    "url": "https://github.com/antu58"
+  },
+  "homepage": "https://github.com/antu58/myskills",
+  "repository": "https://github.com/antu58/myskills",
+  "license": "MIT",
+  "keywords": ["okf", "okf-v0.3", "documentation", "knowledge-base", "markdown", "provenance"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "OKF 文档生成与维护",
+    "shortDescription": "按 OKF v0.3 规范创建、更新、迁移与校验中文项目知识库",
+    "longDescription": "面向中文软件研发场景的 OKF v0.3 知识包生成与维护 Skill：支持服务、接口、数据表、事件、排障手册与架构决策文档，内置来源溯源、AI/人工核验分级、生命周期与过期管理，以及符合规范的校验脚本。",
+    "developerName": "antu58",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/antu58/myskills",
+    "defaultPrompt": [
+      "使用 $okf-generate 为当前项目创建或更新中文 OKF v0.3 项目文档。",
+      "使用 $okf-generate 校验当前 OKF 文档包，或将旧版 v0.1/v0.2 文档迁移到 v0.3。"
+    ]
+  }
+}

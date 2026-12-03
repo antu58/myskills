@@ -1,6 +1,6 @@
 ---
 name: model-raw-requirements
-description: Convert fragmented, informal, or conflicting project-start requirements into a reviewable OKF v0.1 business-model bundle. Use when Codex must synthesize DOCX/PDF/spreadsheets, wiki pages, tickets, meeting notes, chats, emails, screenshots, legacy specifications, or stakeholder statements into business scope, actors, process flows, sequence diagrams, state machines, entity relationships, atomic business rules, source traceability, and an explicit decision backlog before product or engineering design begins. Always use the okf-project-docs convention regardless of the project's existing documentation format.
+description: Convert fragmented, informal, or conflicting project-start requirements into a reviewable OKF v0.3 business-model bundle. Use when Codex must synthesize DOCX/PDF/spreadsheets, wiki pages, tickets, meeting notes, chats, emails, screenshots, legacy specifications, or stakeholder statements into business scope, actors, process flows, sequence diagrams, state machines, entity relationships, atomic business rules, source traceability, and an explicit decision backlog before product or engineering design begins. Always use the okf-generate (OKF v0.3) convention regardless of the project's existing documentation format.
 ---
 
 # Model Raw Requirements
@@ -11,8 +11,8 @@ Turn raw requirement material into a coherent business model without silently pr
 
 1. Inspect the project before writing.
    - Read applicable `AGENTS.md`, existing requirements, architecture notes, code, and documentation as sources.
-   - Invoke `okf-project-docs` and follow its current instructions.
-   - If `okf-project-docs` is unavailable, report the blocker instead of inventing a substitute convention.
+   - Invoke `okf-generate` and follow its current OKF v0.3 instructions.
+   - If `okf-generate` is unavailable, report the blocker instead of inventing a substitute convention.
    - Always create or update the OKF bundle at `docs/okf/`, regardless of the project's existing documentation format. Treat non-OKF documentation as input material, not as the output convention.
    - Preserve compatible existing OKF concepts, unknown frontmatter fields, and links when updating an existing bundle.
 
@@ -53,12 +53,12 @@ Turn raw requirement material into a coherent business model without silently pr
    - Give every non-reserved concept file valid YAML frontmatter with a non-empty `type`; keep `index.md` and `log.md` within OKF reserved-file rules.
    - Use Mermaid for static flow, sequence, state, and ER diagrams.
    - Use `BR-<AREA>-NNN` for rule IDs and `DQ-NNN` for open decisions unless the project already defines identifiers.
-   - Use bundle-root absolute links, navigational indexes, a newest-first log entry, and `# 引用`/`# Citations` sections for sourced claims.
+   - Use relative links in Markdown bodies (for GitHub compatibility), `/`-prefixed paths for bundle-internal frontmatter path fields, navigational indexes, a newest-first `log.md`, and `sources` + `[^id]` footnotes for sourced claims.
    - Cross-link artifacts so a reviewer can move from a process branch to its state, data, rule, and unresolved decision.
 
 8. Validate before delivery.
    - Run `scripts/validate_business_model.py docs/okf` from this skill.
-   - Run the official `okf-project-docs` bundle validator after the business-model validator.
+   - Run the `okf-generate` bundle validator (`scripts/validate.py docs/okf`) after the business-model validator.
    - Fix duplicate identifiers, missing model types, unmatched Mermaid fences, and broken internal Markdown links.
    - Review the quality gate below; do not claim a decision is approved when it is only recommended.
 
@@ -72,7 +72,7 @@ Turn raw requirement material into a coherent business model without silently pr
 - Rules are atomic, testable, sourced, and marked by certainty.
 - Conflicts, authority questions, numeric defaults, and future-scope items are visible in the decision backlog.
 - Every material conclusion is traceable to a source or explicitly labeled as a modeling inference.
-- The output is an OKF v0.1 bundle and passes both business-model and OKF validators with no errors or warnings.
+- The output is an OKF v0.3 bundle and passes both business-model and OKF validators with no errors or warnings.
 
 ## References
 
