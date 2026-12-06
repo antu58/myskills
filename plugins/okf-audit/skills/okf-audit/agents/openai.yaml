@@ -1,0 +1,4 @@
+interface:
+  display_name: "OKF 文档质量检验"
+  short_description: "检验 OKF v0.3 项目文档的代码一致性、正向精炼度与去噪音质量"
+  default_prompt: "Use $okf-audit to audit an OKF v0.3 documentation bundle and project READMEs for code-doc drift, process noise, diary phrasing, and cross-file consistency."

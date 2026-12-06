@@ -1,0 +1,27 @@
+{
+  "name": "okf-audit",
+  "version": "0.3.0",
+  "description": "Audit and refine Chinese-first OKF v0.3 project documentation bundles for code-doc drift, concise positive phrasing, process noise removal, redline preservation, and cross-file consistency.",
+  "author": {
+    "name": "antu58",
+    "url": "https://github.com/antu58"
+  },
+  "homepage": "https://github.com/antu58/myskills",
+  "repository": "https://github.com/antu58/myskills",
+  "license": "MIT",
+  "keywords": ["okf", "okf-v0.3", "documentation", "audit", "quality", "review"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "OKF 文档质量检验",
+    "shortDescription": "检验 OKF v0.3 项目文档是否偏移、啰嗦或夹带流水账，保持正向精炼与代码一致",
+    "longDescription": "OKF v0.3 体系的第三部分（写/查/检中的“检”）：专门审查代码与文档偏移、历史过程噪音、一次性验收流水账、跨文件摘要不一致与结构冗余，在严格保留核心安全/架构红线的前提下，输出分级巡检清单或直接按标准精简修齐。",
+    "developerName": "antu58",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/antu58/myskills",
+    "defaultPrompt": [
+      "使用 $okf-audit 巡检当前项目的 OKF 文档和 README，查出与代码偏移、历史过程噪音或流水账并给出修改建议。",
+      "使用 $okf-audit 检查并直接精简对齐当前项目的 OKF 文档，确保正向清晰且通过严格校验。"
+    ]
+  }
+}

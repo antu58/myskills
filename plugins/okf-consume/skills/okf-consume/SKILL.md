@@ -3,7 +3,7 @@ name: okf-consume
 description: Read, search, and answer questions from an Open Knowledge Format (OKF) v0.3 documentation bundle (or compatible v0.1/v0.2 bundle), reporting provenance, trust tier, freshness, status, and attestation verdicts for every concept used. Use when asked to look up architecture, service, API, table, policy, runbook, or metric knowledge from an OKF directory, audit stale/deprecated/unverified docs, or resolve conflicting docs; responds in Chinese by default unless the user requests another language. Read-only—use okf-generate to create, edit, migrate, repair, or record verifications.
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   spec: "OKF v0.3"
   publisher: antu58
 ---
@@ -13,6 +13,7 @@ metadata:
 本 Skill **只读** OKF 知识包，用于基于文档包精准问答、盘点文档健康度，并明确告知每条结论的可信程度与时效性。
 
 - **需要创建、修改、修复、迁移文档包或登记人工核验时，请停止并改用 `okf-generate`**。
+- **需要专项检验文档与代码是否偏移、精简过程噪音或核对跨文件一致性时，请改用 `okf-audit`**。
 - 规范来源：[OKF v0.3 SPEC.md](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
 - 判定细则：[references/trust.md](references/trust.md)（可信层级、状态、过期、冲突裁决、核验闸门、路径与值处理）
 - **默认使用简体中文作答**（用户另有语言要求时按要求输出）。

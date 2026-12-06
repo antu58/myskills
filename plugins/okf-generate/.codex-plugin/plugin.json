@@ -1,6 +1,6 @@
 {
   "name": "okf-generate",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Create, maintain, migrate, and validate Chinese-first OKF v0.3 project documentation bundles with provenance, trust, and lifecycle metadata.",
   "author": {
     "name": "antu58",

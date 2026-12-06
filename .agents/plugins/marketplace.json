@@ -29,6 +29,18 @@
       "category": "Productivity"
     },
     {
+      "name": "okf-audit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/okf-audit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
       "name": "model-raw-requirements",
       "source": {
         "source": "local",

@@ -1,6 +1,6 @@
 {
   "name": "okf-consume",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Read, search, and answer questions from Chinese-first OKF v0.3 project documentation bundles with trust tiers, freshness, provenance, and conflict resolution.",
   "author": {
     "name": "antu58",

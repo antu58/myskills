@@ -3,7 +3,7 @@ name: okf-generate
 description: Create, update, migrate, repair, or validate a Chinese-first Open Knowledge Format (OKF) v0.3 project documentation bundle, including recording provenance, lifecycle status, and human verifications. Use when asked to write, bootstrap, enrich, refactor, migrate, or check architecture docs, service/API/data/event/runbook/ADR documentation, or knowledge-base bundles; Chinese is the default unless the user or existing documentation requires another language. Use okf-consume instead for read-only Q&A and trust/staleness audits.
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   spec: "OKF v0.3"
   publisher: antu58
 ---
@@ -18,6 +18,7 @@ metadata:
 - 旧版迁移指南：[references/migration.md](references/migration.md)
 - 可核验计算规范：[references/attested-computations.md](references/attested-computations.md)
 - **仅查文档、做问答或巡检可信度/过期状态时，请改用 `okf-consume`**。
+- **需要专项审查文档与代码偏移、历史过程噪音、流水账或跨文件一致性时，请配合 `okf-audit`**。
 
 ## 基本概念与语言约定
 
