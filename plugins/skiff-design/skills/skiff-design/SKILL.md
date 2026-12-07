@@ -1,6 +1,6 @@
 ---
 name: skiff-design
-description: Skiff Design System combining Linear's visual specification (DESIGN.md) with battle-tested cross-platform UI craft for Web, Electron desktop (macOS/Linux/Windows), iOS/iPadOS, and Android. Use when designing, building, polishing, or reviewing UI layouts, popovers, navigation shells, modals, forms, empty states, error messages, or native mobile screens in Linear-inspired modern apps. Do not force onto unrelated projects that already define their own distinct design system unless requested.
+description: Skiff Design System — strict superset of Linear's visual specification (`DESIGN.md` from getdesign.md / linear.app) combined with battle-tested cross-platform UI craft for Web, Electron desktop (macOS/Linux/Windows), iOS/iPadOS, and Android. Use when designing, styling, building, polishing, or reviewing Linear-inspired UI—especially AI/bot workspaces, project management tools, developer workbenches, or cross-platform apps needing near-black surfaces, hairline borders, crisp typography, restrained lavender-blue accents, clean popovers, navigation shells, modals, forms, empty states, error messages, or native mobile screens. Do not force onto unrelated projects that already define their own distinct design system unless explicitly requested.
 license: MIT
 metadata:
   version: "1.0.0"
@@ -20,8 +20,10 @@ metadata:
 
 ## 核心设计铁律（每次写 UI 前必对照）
 
-1. **视觉底座：克制低噪、阶梯表面、单一强调色**
-   - 严守 [references/DESIGN.md](references/DESIGN.md) 的灰阶表面层级、极细描边（`1px` 低对比 hairline）与克制单一强调色，深色与浅色主题同步精致，杜绝泛用紫蓝渐变和厚重黑边框。
+1. **先读规范再落代码：克制低噪、阶梯表面、单一强调色**
+   - 构建页面、组件、原型或做视觉评审前，先查阅 [references/DESIGN.md](references/DESIGN.md) 中的色彩层级（`#010102` 画布、`#0f1011`~`#191a1b` 阶梯表面、`#23252a` `1px` 低对比极细描边、`#5e6ad2` 克制单一强调色）、字阶排版与组件约束；深浅主题同步精致，避免偏离成泛用紫蓝渐变或厚重黑边框；
+   - **克制使用强调色**：仅在品牌标识、焦点态、关键 CTA 等极少数高优先级位置使用强调色，大面积界面保持高信噪比低噪灰阶；
+   - **响应式一致**：同时覆盖桌面端与移动端时，重点遵循 `DESIGN.md` 中的 `Responsive Behavior`（断点、触控热区、折叠策略）。
 2. **信息降噪与人话红线**
    - 严禁把后台逻辑、权限机制、开户限制、路由规则或级联说明写成常驻灰色说明书文字铺在主界面；
    - 严禁重复抬头（顶栏一遍、正文大字又一遍）、严禁裸露服务器 URL、本机安装路径、内部英文状态枚举（全端多语言本地化）或「跟随默认」模糊下拉项（直接默认选中真实生效的具体值）；
@@ -36,4 +38,6 @@ metadata:
    - **设置归口**：零散配置项不堆进头像弹出菜单，统一收口到屏幕中央大号分类「设置」弹窗（支持 `⌘,` / `Ctrl+,`），头像菜单保持极简（账号中心 / 设置 / 退出登录）；
    - **异步反馈闭环**：后台/耗时操作成功不写通知库仅弹轻量 Toast 气泡，失败持久化落库并点亮通知小铃铛红点（支持一键重试或忽略）；
    - **高危操作保护**：不可逆删除类操作只把后果说明放在强力二次确认弹窗内（列清删除范围与不影响项），并要求输入精确确认口令后才启用红色危险按钮。
-5. **不污染既有独立风格项目**：对已有明确自有视觉体系的项目，除非明确要求切换为本规范，否则不强行覆盖。
+5. **项目级落地与边界保护**
+   - **项目级落地**：如果用户为某个新仓库正式采用这套风格，可按需将 [references/DESIGN.md](references/DESIGN.md) 复制到该项目根目录作为 `DESIGN.md`（或在该项目根目录执行 `npx getdesign@latest add linear.app` 同步上游基线），并结合 [references/cross-platform-craft.md](references/cross-platform-craft.md) 按业务需求微调；
+   - **不污染既有独立风格项目**：对已有明确自有视觉体系的项目，除非用户明确要求改用本规范，否则不强行覆盖。
