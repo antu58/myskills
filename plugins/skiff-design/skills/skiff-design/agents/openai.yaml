@@ -1,0 +1,4 @@
+interface:
+  display_name: "轻舟设计规范"
+  short_description: "融合 Linear 视觉底座与四端实战工艺：极简去废话、桌面/Web 顶栏避让、iOS 纯原生 SwiftUI、Android 单层导航与高质感浮层交互"
+  default_prompt: "Use $skiff-design to design, style, or review cross-platform Web, Electron desktop, iOS/iPadOS, and Android interfaces following Linear visual tokens and native platform craft."

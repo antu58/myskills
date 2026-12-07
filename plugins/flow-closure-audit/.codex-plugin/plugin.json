@@ -1,0 +1,27 @@
+{
+  "name": "flow-closure-audit",
+  "version": "1.0.0",
+  "description": "Independent page-by-page read-only business-flow closure audit, evidence-backed staged remediation, and documentation feedback loop across Web, Desktop, Mobile, Backend, and Docs.",
+  "author": {
+    "name": "antu58",
+    "url": "https://github.com/antu58"
+  },
+  "homepage": "https://github.com/antu58/myskills",
+  "repository": "https://github.com/antu58/myskills",
+  "license": "MIT",
+  "keywords": ["audit", "business-flow", "closure", "cross-platform", "review", "qa"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "业务逻辑闭环审查",
+    "shortDescription": "先严格只读逐页查清功能与业务流，对照需求揪出断链、冲突、三端不一致与文档漂移，有真问题再修并反哺文档",
+    "longDescription": "三段式全栈业务闭环审查方法论：阶段一严格只读、按端逐页自底向上核验功能入口与完整业务闭环，输出带代码证据的分级问题清单；阶段二仅针对真实隐患按依赖和目录隔离精准闭环修复（零问题则直接收口不瞎改）；阶段三将最终口径正向精简反哺回项目文档并完成双严格校验。",
+    "developerName": "antu58",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/antu58/myskills",
+    "defaultPrompt": [
+      "使用 $flow-closure-audit 对当前项目所有页面与后端链路做一次严格只读的逐页业务逻辑闭环审查，先输出分级问题报告。",
+      "使用 $flow-closure-audit 完成逐页业务闭环排查、精准闭环修复真实隐患，并将最终口径反哺更新到 OKF 文档。"
+    ]
+  }
+}

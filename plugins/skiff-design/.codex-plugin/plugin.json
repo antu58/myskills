@@ -1,0 +1,27 @@
+{
+  "name": "skiff-design",
+  "version": "1.0.0",
+  "description": "Skiff Design System combining Linear's visual specification (DESIGN.md) with battle-tested cross-platform UI craft: zero-noise copywriting, macOS/Linux/Windows/Web shell & window-control rules, pure native SwiftUI redline for iOS/iPadOS, single-topbar Material 3 conventions for Android, multi-layer popover elevation, dedicated Settings modal, async Toast + persistent notification bell feedback, and typed destructive confirmation.",
+  "author": {
+    "name": "antu58",
+    "url": "https://github.com/antu58"
+  },
+  "homepage": "https://github.com/antu58/myskills",
+  "repository": "https://github.com/antu58/myskills",
+  "license": "MIT",
+  "keywords": ["design-system", "linear", "ui", "ux", "swiftui", "material3", "electron", "cross-platform"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "轻舟设计规范",
+    "shortDescription": "融合 Linear 视觉底座与四端实战工艺：极简去废话、桌面/Web 顶栏避让、iOS 纯原生 SwiftUI、Android 单层导航与高质感浮层交互",
+    "longDescription": "以 Linear 设计系统（DESIGN.md）为视觉底座，融合跨 Web、Electron（macOS/Linux/Windows）、iOS/iPadOS 与 Android 四端沉淀下来的实战设计红线：涵盖信息降噪与人话文案、跨平台窗口与壳层排版、iOS 纯原生 SwiftUI 规范、Android 单层顶栏与精简底栏、多层柔和阴影浮层工艺、大号设置弹窗、异步 Toast + 持久化小铃铛通知以及高危操作口令二次确认。",
+    "developerName": "antu58",
+    "category": "Design",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/antu58/myskills",
+    "defaultPrompt": [
+      "使用 $skiff-design 设计或重构当前应用的桌面端、Web 与移动端界面，确保视觉克制、去废话且符合各端原生规范。",
+      "使用 $skiff-design 评审当前页面与弹窗的视觉质感、信息密度、跨平台顶栏避让及 iOS/Android 原生规范符合度。"
+    ]
+  }
+}

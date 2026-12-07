@@ -63,6 +63,42 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Productivity"
+    },
+    {
+      "name": "ui-auto-test",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ui-auto-test"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "flow-closure-audit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/flow-closure-audit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "skiff-design",
+      "source": {
+        "source": "local",
+        "path": "./plugins/skiff-design"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
     }
   ]
 }

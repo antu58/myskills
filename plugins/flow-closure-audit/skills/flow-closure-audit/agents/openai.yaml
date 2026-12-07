@@ -1,0 +1,4 @@
+interface:
+  display_name: "业务逻辑闭环审查"
+  short_description: "先严格只读逐页查清功能与业务流，对照需求揪出断链、冲突、三端不一致与文档漂移，有真问题再修并反哺文档"
+  default_prompt: "Use $flow-closure-audit to perform an independent read-only page-by-page business-flow closure audit against overall requirements, then fix real gaps and sync docs."

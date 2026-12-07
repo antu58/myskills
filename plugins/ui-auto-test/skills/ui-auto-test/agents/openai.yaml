@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI自动化测试"
+  short_description: "跨端全交互自动化 UI 回归与视觉验收：隔离存储不掉登录、复用测试态、禁堆模拟器、脚本快跑加看图复核"
+  default_prompt: "Use $ui-auto-test to build and run isolated, fast full-interaction UI regression tests across Android, iOS/iPadOS, Web, or Electron, and visually inspect real screenshots."

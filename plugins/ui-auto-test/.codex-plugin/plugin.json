@@ -1,0 +1,27 @@
+{
+  "name": "ui-auto-test",
+  "version": "1.0.0",
+  "description": "High-efficiency cross-platform UI automation testing and visual acceptance workflow for Android, iOS/iPadOS, Web, and Electron desktop apps: code-driven full interactive regression, strict storage/package isolation from manual acceptance sessions, reusable test login state detection, strict simulator resource caps, and mandatory AI visual review of real screenshots.",
+  "author": {
+    "name": "antu58",
+    "url": "https://github.com/antu58"
+  },
+  "homepage": "https://github.com/antu58/myskills",
+  "repository": "https://github.com/antu58/myskills",
+  "license": "MIT",
+  "keywords": ["ui-testing", "qa", "android", "ios", "electron", "web", "automation", "screenshots"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "UI自动化测试",
+    "shortDescription": "跨端全交互自动化 UI 回归与视觉验收：隔离存储不掉登录、复用测试态、禁堆模拟器、脚本快跑加看图复核",
+    "longDescription": "面向 Android、iOS/iPadOS、Web 与 Electron 桌面端的极致自动化 UI 测试规范。通过代码级自动化交互测试实现 1~2 分钟全链路回归，强制测试与人工验收存储物理隔离、识别并复用持久测试登录态、严禁每轮新建多台僵尸模拟器，并强制对深浅主题/双语/多视口真实截图逐张目视复核。",
+    "developerName": "antu58",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/antu58/myskills",
+    "defaultPrompt": [
+      "使用 $ui-auto-test 为当前端编写并运行全交互自动化 UI 回归测试，导出深浅双语与多视口真实截图并逐张目视复核。",
+      "使用 $ui-auto-test 检查当前项目的测试隔离与登录态复用机制，消除测试清理正式登录态或新建多余模拟器的问题。"
+    ]
+  }
+}

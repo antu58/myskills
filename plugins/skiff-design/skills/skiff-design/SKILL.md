@@ -1,0 +1,39 @@
+---
+name: skiff-design
+description: Skiff Design System combining Linear's visual specification (DESIGN.md) with battle-tested cross-platform UI craft for Web, Electron desktop (macOS/Linux/Windows), iOS/iPadOS, and Android. Use when designing, building, polishing, or reviewing UI layouts, popovers, navigation shells, modals, forms, empty states, error messages, or native mobile screens in Linear-inspired modern apps. Do not force onto unrelated projects that already define their own distinct design system unless requested.
+license: MIT
+metadata:
+  version: "1.0.0"
+  display_name: "轻舟设计规范"
+  publisher: antu58
+---
+
+# 轻舟设计规范（Linear 视觉底座 × 四端实战工艺）
+
+本 Skill 将 **Linear 设计系统（`DESIGN.md`）** 与跨 **Web、Electron 桌面端（macOS / Linux / Windows）、iOS / iPadOS、Android** 沉淀出的实战界面工艺整合为一套完整设计规范，适用于 AI 工作台、研发协作工具与多端现代应用。
+
+## 规范文档（按需读取）
+- **视觉底座（色彩、字阶、间距、极细描边、深浅主题）**：[references/DESIGN.md](references/DESIGN.md)
+- **四端实战工艺（去废话红线、桌面/Web 壳层、iOS 纯原生 SwiftUI、Android 单层导航、浮层阴影与现代交互范式）**：[references/cross-platform-craft.md](references/cross-platform-craft.md)
+
+---
+
+## 核心设计铁律（每次写 UI 前必对照）
+
+1. **视觉底座：克制低噪、阶梯表面、单一强调色**
+   - 严守 [references/DESIGN.md](references/DESIGN.md) 的灰阶表面层级、极细描边（`1px` 低对比 hairline）与克制单一强调色，深色与浅色主题同步精致，杜绝泛用紫蓝渐变和厚重黑边框。
+2. **信息降噪与人话红线**
+   - 严禁把后台逻辑、权限机制、开户限制、路由规则或级联说明写成常驻灰色说明书文字铺在主界面；
+   - 严禁重复抬头（顶栏一遍、正文大字又一遍）、严禁裸露服务器 URL、本机安装路径、内部英文状态枚举（全端多语言本地化）或「跟随默认」模糊下拉项（直接默认选中真实生效的具体值）；
+   - 错误提示必须说人话（精准映射业务错误原因，禁止对用户抛出“请求内容无效”等机器套话）。
+3. **四端各守其道、不画蛇添足**
+   - **桌面端（Electron）**：沉浸式一体顶栏；macOS / Linux 窗口按钮在左上（只放纯文字品牌名），Windows 窗口按钮在右上（前端自绘与平台一致的细线三按钮，左上放「图标 + 品牌名」）；侧栏图标精致紧凑、底部入口等距居中、选中态无左侧竖线；倒 L 形外框（非对话页与左栏折叠后）去多余竖线并仅在内容区左上内角加精致小圆角；同级页面页头高度、字号与按钮尺寸严格统一，切菜单零跳动。
+   - **Web 网页端**：无系统窗口标题栏时，最左窄图标栏竖线通顶且顶部居中只放小图标（去品牌文字）；不需要顶部标签栏的页面直接去掉上方空白顶栏直抵视口最顶、无圆角；辅助详情侧栏优先用悬浮抽屉，不挤压正文区。
+   - **iOS / iPadOS（纯原生 SwiftUI 红线）**：底部栏、导航栏、工具栏按钮、列表、表单、菜单、弹窗、搜索、相册/文件选择器必须直接使用系统默认原生组件（`TabView`、`NavigationStack` / `NavigationSplitView`、`.toolbar`、`List`、`Form`、`Button`、`Menu`、`Picker`、`.searchable`、`.sheet`），**严禁隐藏系统栏再手写“长得像系统”的假控件或堆砌多余样式修饰符**，最多统一设置 `.tint` 主题色。
+   - **Android（Material 3 单层导航红线）**：手机底部精简固定 ≤ 4 项、扩展能力收纳进「我的」；二级/详情页**严禁在外层继续叠一级常驻抬头**（消灭双层叠罗汉顶栏），进入二级页隐藏底栏；多选搜索类重表单使用 Material 3 Full-Screen Dialog 对应 iOS 大号抽屉。
+4. **高质感浮层与现代交互范式**
+   - **浮层与弹窗质感**：统一多层柔和环境阴影 + 极细外描边 + 内外同心圆角 + 极细分组分隔线（深浅主题专属阴影参数）；
+   - **设置归口**：零散配置项不堆进头像弹出菜单，统一收口到屏幕中央大号分类「设置」弹窗（支持 `⌘,` / `Ctrl+,`），头像菜单保持极简（账号中心 / 设置 / 退出登录）；
+   - **异步反馈闭环**：后台/耗时操作成功不写通知库仅弹轻量 Toast 气泡，失败持久化落库并点亮通知小铃铛红点（支持一键重试或忽略）；
+   - **高危操作保护**：不可逆删除类操作只把后果说明放在强力二次确认弹窗内（列清删除范围与不影响项），并要求输入精确确认口令后才启用红色危险按钮。
+5. **不污染既有独立风格项目**：对已有明确自有视觉体系的项目，除非明确要求切换为本规范，否则不强行覆盖。
