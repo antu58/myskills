@@ -48,7 +48,7 @@ metadata:
 
 ### 红线 3：严控模拟器与硬件资源（严禁新建一堆僵尸 QA 机）
 - **永远靠代码内存储/包名隔离，绝不靠克隆多台模拟器实现隔离**；
-- **iOS / iPadOS**：严禁 worker 每轮调用 `xcrun simctl create` 新建一堆 `QA` 模拟器！固定复用本机现有的 **1 台 iPhone 模拟器 + 1 台 iPad 模拟器**；测试结束后若无需留给人工验收，及时 `shutdown` 辅助模拟器，不留后台僵尸机占用内存和硬盘；
+- **iOS / iPadOS**：严禁 worker 每轮调用 `xcrun simctl create` 新建一堆 `QA` 模拟器！固定复用本机现有的 **1 台 iPhone 模拟器 + 1 台 iPad 模拟器**，执行 `xcodebuild test` 时强制带 `-parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1` 防止 Xcode 克隆分身；**优先串行执行（先跑 iPhone → 立刻 `xcrun simctl shutdown <udid>` → 再跑 iPad，同时最多仅 1 台活跃）**，每次测试结束必须立刻 `shutdown` 关机，绝不留后台僵尸机占用 CPU、内存和硬盘；
 - **Android**：严禁新建额外 AVD！固定只复用本机唯一模拟器；需要测平板宽屏时，在测试脚本内临时切换分辨率/DPI（如 `wm size` / `wm density`）跑完宽屏断言与截图后**务必恢复原手机分辨率**，零额外磁盘占用。
 
 ---
