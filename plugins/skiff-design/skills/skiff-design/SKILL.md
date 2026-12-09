@@ -1,9 +1,9 @@
 ---
 name: skiff-design
-description: Skiff Design System — strict superset of Linear's visual specification (`DESIGN.md` from getdesign.md / linear.app) combined with battle-tested cross-platform UI craft for Web, Electron desktop (macOS/Linux/Windows), iOS/iPadOS, and Android. Use when designing, styling, building, polishing, or reviewing Linear-inspired UI—especially AI/bot workspaces, project management tools, developer workbenches, or cross-platform apps needing near-black surfaces, hairline borders, crisp typography, restrained lavender-blue accents, clean popovers, navigation shells, modals, forms, empty states, error messages, or native mobile screens. Do not force onto unrelated projects that already define their own distinct design system unless explicitly requested.
+description: Skiff Design System — strict superset of Linear's visual specification (`DESIGN.md` from getdesign.md / linear.app) combined with battle-tested cross-platform UI craft for Web, Electron desktop (macOS/Linux/Windows), iOS/iPadOS, and Android. Use when designing, styling, building, polishing, or reviewing Linear-inspired UI—especially AI/bot workspaces, project management tools, developer workbenches, or cross-platform apps needing unified near-black/crisp-light surfaces, hairline borders, crisp typography, restrained lavender-blue accents, clean popovers, navigation shells, modals, forms, empty states, and error messages across desktop, web, tablet, and mobile. Do not force onto unrelated projects that already define their own distinct design system unless explicitly requested.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   display_name: "轻舟设计规范"
   publisher: antu58
 ---
@@ -14,7 +14,7 @@ metadata:
 
 ## 规范文档（按需读取）
 - **视觉底座（色彩、字阶、间距、极细描边、深浅主题）**：[references/DESIGN.md](references/DESIGN.md)
-- **四端实战工艺（去废话红线、桌面/Web 壳层、iOS 纯原生 SwiftUI、Android 单层导航、浮层阴影与现代交互范式）**：[references/cross-platform-craft.md](references/cross-platform-craft.md)
+- **四端实战工艺（去废话红线、全端统一轻舟视觉、桌面/Web/平板/手机响应式布局、浮层阴影与现代交互范式）**：[references/cross-platform-craft.md](references/cross-platform-craft.md)
 
 ---
 
@@ -30,11 +30,14 @@ metadata:
    - **单源操作原则**：顶栏已有 `+` 时左栏列表内绝不再放重复「+ 添加…」行或空分组标题；无子项条目不显示冗余 `+` 和展开新建行；详情页低频/破坏性操作与启停开关全部收口至标题行右上角（开关 + `...` 菜单，结果走轻量 Toast），分组管理收成分组标题最右的圆形 `+` 按钮；
    - 严禁重复抬头（顶栏一遍、正文大字又一遍）、严禁裸露服务器 URL、本机安装路径、内部英文状态枚举（全端多语言本地化）或「跟随默认」模糊下拉项（直接默认选中真实生效的具体值）；
    - 错误提示必须说人话（精准映射业务错误原因，禁止对用户抛出“请求内容无效”等机器套话）。
-3. **四端各守其道、不画蛇添足**
+3. **四端视觉高度统一（以轻舟 Web / 桌面端设计语言为主导）**
    - **桌面端（Electron）**：沉浸式一体顶栏；macOS / Linux 窗口按钮在左上（只放纯文字品牌名），Windows 窗口按钮在右上（前端自绘与平台一致的细线三按钮，左上放「图标 + 品牌名」）；侧栏图标精致紧凑、底部入口等距居中、选中态无左侧竖线；倒 L 形外框（非对话页与左栏折叠后）去多余竖线并仅在内容区左上内角加精致小圆角；同级页面页头高度、字号与按钮尺寸严格统一，切菜单零跳动；右侧已去抬头栏的主从页，左栏页头同步去掉孤立底边横线。
    - **Web 网页端**：无系统窗口标题栏时，最左窄图标栏竖线通顶且顶部居中只放小图标（去品牌文字）；对话页左栏标题与 `+` 直接上移合并进最顶部导航栏（不白占第二层页头）；不需要顶部标签栏的非对话页直接去掉上方空白顶栏直抵视口最顶、无圆角；辅助详情侧栏优先用悬浮抽屉，不挤压正文区。
-   - **iOS / iPadOS（纯原生 SwiftUI 红线）**：底部栏、导航栏、工具栏按钮、列表、表单、菜单、弹窗、搜索、相册/文件选择器必须直接使用系统默认原生组件（`TabView`、`NavigationStack` / `NavigationSplitView`、`.toolbar`、`List`、`Form`、`Button`、`Menu`、`Picker`、`.searchable`、`.sheet`），**严禁隐藏系统栏再手写“长得像系统”的假控件或堆砌多余样式修饰符**，最多统一设置 `.tint` 主题色。
-   - **Android（Material 3 单层导航红线）**：手机底部精简固定 ≤ 4 项、扩展能力收纳进「我的」；二级/详情页**严禁在外层继续叠一级常驻抬头**（消灭双层叠罗汉顶栏），进入二级页隐藏底栏；多选搜索类重表单使用 Material 3 Full-Screen Dialog 对应 iOS 大号抽屉。
+   - **iOS / iPadOS 与 Android（以轻舟统一视觉为主导，不再强求原生组件风格）**：
+     - 取消“全页面强套 iOS 系统 `Form`/`List`/`insetGrouped` 或 Android Material 3 风格”的限制；**所有页面（含登录页、导航壳层、会话、表单、卡片、空态、详情页）统一以轻舟 Web / 桌面端设计规范（Linear 色阶、`1px/1dp/1pt` 极细描边、精致输入框与按钮、克制排版与留白）为主导**；
+     - **iPad / Android 平板宽屏**：直接对齐轻舟网页/桌面端的多栏与顶栏布局体验；
+     - **iPhone / Android 手机竖屏**：直接对齐轻舟网页移动端响应式适配风格（精简单层顶栏、清晰触控热区、无叠罗汉双顶栏），让 Web 移动端与原生 App 视觉浑然一体；
+     - **系统能力按需借用、不喧宾夺主**：仅在弹窗、操作菜单（`Menu`）、底部抽屉（`Sheet`）、相册/文件选择器、系统键盘与返回手势等承载层按需复用系统原生交互，绝不让系统默认设置页风格破坏产品整体审美。
 4. **高质感浮层、精密控件对齐与有温度空态**
    - **浮层与弹窗质感**：统一多层柔和环境阴影 + 极细外描边 + 内外同心圆角 + 极细分组分隔线（深浅主题专属阴影参数）；多类型新增入口用顶栏 `+` 菜单按钮直接选型并弹出一步填齐名称与密钥的专属弹窗，不建空壳；
    - **控件精密间距与光学对齐**：全站 `<select>` 下拉框右侧小箭头必须留足与左侧对称的内边距（绝不紧贴右边框）；卡片头部优先紧凑单行 + 严格省略限位（胶囊永不折行、最多贴到右侧 `...` 安全间距处）；进度条类指标采用三列严丝合缝对齐（固定宽紧凑短标签如 `7d`/`5h` + 真正撑满中间弹性宽度的进度条 + 与上方 `...` 右齐平的等宽纯数值），多分类指标把类别抽成克制小标题绝不塞进窄左列截断；
