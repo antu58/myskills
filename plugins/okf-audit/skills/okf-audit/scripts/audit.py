@@ -452,7 +452,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Audit OKF v0.3 docs for quality, process noise, diary phrasing, and index drift."
     )
-    parser.add_argument("bundle_root", help="Path to OKF bundle root (e.g. docs/okf)")
+    parser.add_argument("bundle_root", help="Path to OKF bundle root (e.g. docs)")
     parser.add_argument("--repo-root", help="Optional repository root to also audit README.md files")
     parser.add_argument("--json", action="store_true", help="Output structured JSON")
     parser.add_argument("--strict", action="store_true", help="Exit 1 if any HIGH or MEDIUM finding exists")

@@ -3,7 +3,7 @@ name: okf-consume
 description: Read, search, and answer questions from an Open Knowledge Format (OKF) v0.3 documentation bundle (or compatible v0.1/v0.2 bundle), reporting provenance, trust tier, freshness, status, and attestation verdicts for every concept used. Use when asked to look up architecture, service, API, table, policy, runbook, or metric knowledge from an OKF directory, audit stale/deprecated/unverified docs, or resolve conflicting docs; responds in Chinese by default unless the user requests another language. Read-only—use okf-generate to create, edit, migrate, repair, or record verifications.
 license: MIT
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
   spec: "OKF v0.3"
   publisher: antu58
 ---
@@ -30,7 +30,7 @@ metadata:
 
 ### 1. 定位知识包根目录
 
-1. 查找带有 Frontmatter 的 `index.md`（即使知识包位于大仓库的子目录如 `docs/okf/` 下，它也标志根目录）。
+1. 查找带有 Frontmatter 的 `index.md`：无论位于项目 `docs/`、各子模块 `docs/` 还是其他文档目录，只要根部存在带 Frontmatter 的 `index.md` 即标志该目录为知识包根目录，**不要求目录名为 `okf` 或在文档目录下套一层 `okf/`**（核心规范是根 `index.md` + 每篇概念文档的头部 YAML Frontmatter 与尾部 `[^id]` 来源脚注）。
 2. 读取其 `okf_version`、`title` 与 `description`；若存在多个知识包，依据 `description` 选定目标包。
 3. 若缺少根 `index.md`，取最上层包含 `type` Frontmatter `.md` 文件的目录作为根目录。
 4. 若 `okf_version` 不是 `"0.3"`（如 `"0.1"`、`"0.2"` 或未声明），按尽力而为原则读取并启用文末「兼容读取旧版知识包」的回退规则。

@@ -3,7 +3,7 @@ name: okf-audit
 description: Audit and optionally refine a Chinese-first Open Knowledge Format (OKF) v0.3 documentation bundle (and companion READMEs) for code-to-doc drift, concise positive phrasing, removal of historical/process noise and one-off acceptance diaries, preservation of critical architectural/security redlines, and cross-file consistency. Part 3 of the OKF v0.3 suite alongside okf-generate (write/validate) and okf-consume (read-only Q&A). Use when asked to review documentation quality, check whether docs drifted from code, clean up verbose or AI-generated docs, or enforce team writing standards.
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   spec: "OKF v0.3"
   publisher: antu58
 ---
@@ -36,7 +36,7 @@ metadata:
 
 ### 1. 明确范围与现状基线
 
-1. 定位目标 OKF 知识包根目录（默认 `docs/okf/`）以及配套入口文档（仓库根目录 `README.md`、各客户端或子模块 `README.md`）。
+1. 定位目标 OKF 知识包根目录（以带 Frontmatter 的根 `index.md` 为准，通常直接就是项目 `docs/` 或各模块 `docs/`，无需额外套一层 `okf/` 子目录；核心规范为目标目录根的 `index.md` 与每篇概念文档的头尾元数据/来源脚注）以及配套入口文档（仓库根目录 `README.md`、各客户端或子模块 `README.md`）。
 2. 快速盘点代码与配置现状（如目录结构、关键路由/配置、部署编排、最近核心提交），作为检验文档是否偏移的真实基线。
 
 ### 2. 运行自动初筛脚本

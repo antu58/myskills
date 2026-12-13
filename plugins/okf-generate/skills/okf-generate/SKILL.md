@@ -3,7 +3,7 @@ name: okf-generate
 description: Create, update, migrate, repair, or validate a Chinese-first Open Knowledge Format (OKF) v0.3 project documentation bundle, including recording provenance, lifecycle status, and human verifications. Use when asked to write, bootstrap, enrich, refactor, migrate, or check architecture docs, service/API/data/event/runbook/ADR documentation, or knowledge-base bundles; Chinese is the default unless the user or existing documentation requires another language. Use okf-consume instead for read-only Q&A and trust/staleness audits.
 license: MIT
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
   spec: "OKF v0.3"
   publisher: antu58
 ---
@@ -22,8 +22,8 @@ metadata:
 
 ## 基本概念与语言约定
 
-- **知识包结构**：一个根目录（默认 `docs/okf/`，或沿用用户/项目既有根目录）下的 Markdown 目录树。
-  - **概念文档**：带有合法 YAML Frontmatter 且 `type` 非空的 `.md` 文件；一个文件只聚焦一个概念。
+- **知识包结构**：直接以目标文档目录本身作为知识包根目录（例如项目根的 `docs/` 或各模块的 `docs/`），**不要在文档目录下再额外套一层 `okf/` 子目录**（若既有项目已建成 `docs/okf/` 则沿用原目录）。识别与组织的核心规范只有两件事：**目标目录根部有一个带 Frontmatter 的 `index.md`，以及每篇概念文档规范的「头」（YAML Frontmatter）与「尾」（对应 `sources[].id` 的 `[^id]` 来源脚注）**。
+  - **概念文档**：带有合法 YAML Frontmatter 且 `type` 非空的 `.md` 文件；一个文件只聚焦一个概念，文末按 `[^id]: 来源说明` 收口出处。
   - **保留文件名**：每级目录的 `index.md`（导航索引）与 `log.md`（倒序变更日志）。
   - **非概念文件**：无 frontmatter 或无 `type` 的 `.md`（如 `README.md`）不是概念；非 `.md` 文件视为资产（asset）；以 `.` 开头的隐藏路径不属于知识包。
 - **中文优先**：默认使用**简体中文**撰写正文、标题、摘要、索引和日志（除非用户明确要求其他语言，或既有文档集明显采用英文等其他语言）。
@@ -46,7 +46,7 @@ metadata:
 
 ### 1. 明确范围与证据源
 
-1. 确定知识包根目录（默认 `docs/okf/`）；若已存在，先读根目录 `index.md` 和 `log.md`，确认其 `okf_version` 与既有目录/命名风格。
+1. 确定知识包根目录：默认直接使用目标文档目录本身（如 `docs/` 或对应子模块的 `docs/`，无需额外创建 `okf/` 子目录）；若项目已存在带 Frontmatter 的根 `index.md`，则沿用其所在目录，先读根 `index.md` 和 `log.md`，确认其 `okf_version` 与既有目录/命名风格。
 2. 盘点当前可读的证据源（源码、OpenAPI、数据库迁移、配置、现有文档、用户说明等），如实告知不可读或缺失的来源。
 3. 仅在缺失关键来源或存在重大范围分歧时向用户确认；常规分类与章节结构直接从上下文推断。
 

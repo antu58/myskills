@@ -13,7 +13,7 @@ Turn raw requirement material into a coherent business model without silently pr
    - Read applicable `AGENTS.md`, existing requirements, architecture notes, code, and documentation as sources.
    - Invoke `okf-generate` and follow its current OKF v0.3 instructions.
    - If `okf-generate` is unavailable, report the blocker instead of inventing a substitute convention.
-   - Always create or update the OKF bundle at `docs/okf/`, regardless of the project's existing documentation format. Treat non-OKF documentation as input material, not as the output convention.
+   - Create or update the OKF bundle directly in the target documentation root (default `docs/`, or the project's existing OKF bundle root identified by a root `index.md` with frontmatter); do not nest an extra `okf/` subdirectory inside `docs/`. Treat non-OKF documentation as input material, not as the output convention.
    - Preserve compatible existing OKF concepts, unknown frontmatter fields, and links when updating an existing bundle.
 
 2. Acquire and normalize the source material.
@@ -49,7 +49,7 @@ Turn raw requirement material into a coherent business model without silently pr
    - Make degraded paths explicit so optional automation or failing integrations cannot silently block the core business outcome.
 
 7. Write a navigable OKF model bundle.
-   - Produce `docs/okf/index.md`, `log.md`, a project overview, and separate process, sequence, state, entity, rule, decision, and source-reference concepts.
+   - Produce `<bundle-root>/index.md` (default `docs/index.md`), `log.md`, a project overview, and separate process, sequence, state, entity, rule, decision, and source-reference concepts.
    - Give every non-reserved concept file valid YAML frontmatter with a non-empty `type`; keep `index.md` and `log.md` within OKF reserved-file rules.
    - Use Mermaid for static flow, sequence, state, and ER diagrams.
    - Use `BR-<AREA>-NNN` for rule IDs and `DQ-NNN` for open decisions unless the project already defines identifiers.
@@ -57,8 +57,8 @@ Turn raw requirement material into a coherent business model without silently pr
    - Cross-link artifacts so a reviewer can move from a process branch to its state, data, rule, and unresolved decision.
 
 8. Validate before delivery.
-   - Run `scripts/validate_business_model.py docs/okf` from this skill.
-   - Run the `okf-generate` bundle validator (`scripts/validate.py docs/okf`) after the business-model validator.
+   - Run `scripts/validate_business_model.py <bundle-root>` (e.g. `docs`) from this skill.
+   - Run the `okf-generate` bundle validator (`scripts/validate.py <bundle-root>`) after the business-model validator.
    - Fix duplicate identifiers, missing model types, unmatched Mermaid fences, and broken internal Markdown links.
    - Review the quality gate below; do not claim a decision is approved when it is only recommended.
 

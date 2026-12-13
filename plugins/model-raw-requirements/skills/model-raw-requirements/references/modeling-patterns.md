@@ -116,10 +116,10 @@ Verify these mappings:
 
 ## Required OKF deliverable shape
 
-Always create or update an OKF v0.1 bundle under `docs/okf/`, regardless of the project's existing documentation convention. Use this as a starting shape and add only concepts required by the project:
+Create or update an OKF v0.3 bundle directly under the target documentation root (default `docs/`, without nesting an extra `okf/` subdirectory unless the project already uses one). Use this as a starting shape and add only concepts required by the project:
 
 ```text
-docs/okf/
+docs/
   index.md
   log.md
   project.md
