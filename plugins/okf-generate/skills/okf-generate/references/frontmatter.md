@@ -37,7 +37,7 @@
 | 字段 | 要求 | 说明 |
 | --- | --- | --- |
 | `generated` | 推荐 | `{ by, at }`，记录当前内容的生成/修改署名。 |
-| `generated.by` | `generated` 内必填 | actor 标识，如 `codex/gpt-5`、`antigravity/gemini`、`human:zhangfeng`。 |
+| `generated.by` | `generated` 内必填 | actor 标识，如 `codex/gpt-5`、`antigravity/gemini`、`human:reviewer`。 |
 | `generated.at` | 推荐 | 最近一次**语义变更**的 RFC 3339 日期时间（必须带时区偏移）。纯格式/空白/链接修复不更新此值。 |
 | `verified` | 仅实际核验后填写 | `{ by, at }` 确认事件列表（两项均必填；单对象也视作单元素列表）。 |
 

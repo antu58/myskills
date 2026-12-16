@@ -89,10 +89,10 @@
       "category": "Productivity"
     },
     {
-      "name": "skiff-design",
+      "name": "paico-design",
       "source": {
         "source": "local",
-        "path": "./plugins/skiff-design"
+        "path": "./plugins/paico-design"
       },
       "policy": {
         "installation": "AVAILABLE",
