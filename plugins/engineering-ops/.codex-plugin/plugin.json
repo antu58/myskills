@@ -1,0 +1,27 @@
+{
+  "name": "engineering-ops",
+  "version": "1.0.0",
+  "description": "Cross-project operations, read-only diagnostics, verified backups, controlled upgrades and release checks, with isolated credentials and Git-ignored run records.",
+  "author": {
+    "name": "antu58",
+    "url": "https://github.com/antu58"
+  },
+  "homepage": "https://github.com/antu58/myskills",
+  "repository": "https://github.com/antu58/myskills",
+  "license": "MIT",
+  "keywords": ["operations", "troubleshooting", "backup", "deployment", "release", "runbook"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "工程运维",
+    "shortDescription": "核对连接、只读排障，备份后受控变更并独立核验，凭据与运维记录分开隔离",
+    "longDescription": "维护 OPS.md 和本地凭据来源清单。操作前核对环境与授权，按基线、备份、最小变更和独立核验执行升级与发布。脱敏记录按次隔离，业务回归单独验收。",
+    "developerName": "antu58",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/antu58/myskills",
+    "defaultPrompt": [
+      "使用 $engineering-ops 初始化项目运维入口，隔离本地配置与运维记录。",
+      "使用 $engineering-ops 只读核对发布环境和备份条件，列出风险与缺口。"
+    ]
+  }
+}
