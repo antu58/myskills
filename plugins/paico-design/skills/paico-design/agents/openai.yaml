@@ -1,4 +1,4 @@
 interface:
-  display_name: "派派协作设计规范"
-  short_description: "派派协作的极微冷灰双主题、原生导航与跨端工作台设计规范"
-  default_prompt: "Use $paico-design to design or review AI collaboration UI across Web, Electron, iOS, iPadOS, and Android using PaiCo's light and dark tokens, native navigation, and async workspace patterns."
+  display_name: "PaiCo设计风格"
+  short_description: "设计和评审极微冷灰的跨端工作台、异步会话、账号与模型选择"
+  default_prompt: "使用 $paico-design 按 PaiCo设计风格评审会话页，检查浅深主题、键盘操作和异步状态切换时的阅读位置。"

@@ -1,7 +1,7 @@
 {
   "name": "paico-design",
-  "version": "2.0.0",
-  "description": "PaiCo Design System for minimal cool-gray AI collaboration workspaces on Web, Electron, iOS, iPadOS, and Android. Covers light and dark design tokens, native navigation, async chat and decisions, tasks and projects, devices and accounts, and visual review.",
+  "version": "2.1.0",
+  "description": "PaiCo设计风格适用于派派协作及同类 AI 工作台的界面设计、实现和评审。按场景检查深浅主题、原生导航、会话与任务、设备、派派引擎、模型选择和 MCP 服务。",
   "author": {
     "name": "antu58",
     "url": "https://github.com/antu58"
@@ -12,16 +12,16 @@
   "keywords": ["design-system", "paico", "ai-workspace", "ui", "ux", "swiftui", "material3", "electron", "cross-platform"],
   "skills": "./skills/",
   "interface": {
-    "displayName": "派派协作设计规范",
-    "shortDescription": "派派协作的极微冷灰双主题、原生导航与跨端工作台设计规范",
-    "longDescription": "用于 Web、Electron、iOS、iPadOS 和 Android 的 AI 协作界面设计、实现与评审。涵盖浅深语义令牌、单层边界、两种工作画布、平台原生导航、异步会话与决策、任务项目动态、实体设备和账号中心。",
+    "displayName": "PaiCo设计风格",
+    "shortDescription": "设计和评审极微冷灰的跨端工作台、异步会话、账号与模型选择",
+    "longDescription": "覆盖 Web、Electron、iOS、iPadOS 和 Android。根据任务选择画布和操作层级，检查头像与状态反馈、会话和任务互跳、设备管理、账号授权、默认模型和 MCP 服务。",
     "developerName": "antu58",
     "category": "Design",
     "capabilities": ["Read", "Write"],
     "websiteURL": "https://github.com/antu58/myskills",
     "defaultPrompt": [
       "使用 $paico-design 设计跨端 AI 协作工作台的会话、任务和设备页，复用浅深主题与各平台原生导航。",
-      "使用 $paico-design 评审当前界面的套娃边框、状态反馈、窗口控件避让与手机触控热区。"
+      "使用 $paico-design 按 PaiCo设计风格评审会话页，检查浅深主题、键盘操作和异步状态切换时的阅读位置。"
     ]
   }
 }
