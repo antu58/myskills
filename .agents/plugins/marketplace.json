@@ -65,6 +65,18 @@
       "category": "Productivity"
     },
     {
+      "name": "engineering-test",
+      "source": {
+        "source": "local",
+        "path": "./plugins/engineering-test"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
       "name": "ui-auto-test",
       "source": {
         "source": "local",

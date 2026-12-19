@@ -13,6 +13,7 @@
 | `okf-audit` | **OKF v0.3 三件套第三部分**：检验项目文档与代码是否偏移、清理历史过程噪音与一次性验收流水账、保护核心红线，并核对跨文件摘要与 README 一致性。 | 文档质量评审、防代码偏移巡检、精简 AI 生成的冗长文档并复验。 |
 | `model-raw-requirements` | 将零散、非正式或互相冲突的需求材料整理为可评审、可追溯的 OKF v0.3 业务模型（依赖 `okf-generate`）。 | 从文档、表格、会议记录、聊天和利益相关者陈述中提炼范围、角色、流程、时序和状态模型。 |
 | `suben`（溯本） | 主动调用后以第一性原理审视问题，补足领域知识与原始证据，比较方案并独立验证；实施决策由用户确定。 | 重新定义问题、追溯系统因果、评估方案及长期代价。 |
+| `engineering-test`（工程测试） | 按需求风险和变更影响选测，复用原生测试工具；临时记录按次隔离、默认不进 Git。 | 建立 `TESTING.md` 入口、定向回归、发布验收与按次清理。 |
 | `ui-auto-test`（UI自动化测试） | 跨端全交互自动化 UI 回归与视觉验收：代码驱动快速全链路回归、测试与人工验收存储物理隔离、登录态复用、严禁新建多台僵尸模拟器，并强制逐张真实截图目视复核。 | Android / iOS / Web / Electron 自动化 UI 回归测试、多视口深浅双语截图验收、测试隔离改造。 |
 | `flow-closure-audit`（业务逻辑闭环审查） | 三段式多端业务闭环独立审查：先严格只读逐页盘点功能与业务流、按实证分级揪出断链/状态冲突/三端不一致与文档漂移，确认真问题后隔离修复并正向反哺文档。 | 阶段性重构体检、全端业务闭环排查、多端一致性审查与文档对齐。 |
 | `paico-design`（派派协作设计规范） | 派派协作（PaiCo）的极微冷灰双主题、单层边界、两种工作画布与原生导航规范，覆盖 Web、Electron、iOS / iPadOS 和 Android。 | 设计与评审 AI 协作工作台、会话与异步决策、任务项目、设备和账号页面。 |
@@ -51,6 +52,12 @@ codex plugin add model-raw-requirements@antu58-myskills
 codex plugin add suben@antu58-myskills
 ```
 
+安装工程测试入口（可独立使用）：
+
+```bash
+codex plugin add engineering-test@antu58-myskills
+```
+
 安装研发设计、审查与验收三件套（设计规范 + 闭环审查 + UI 自动化测试）：
 
 ```bash
@@ -79,6 +86,7 @@ codex plugin add okf-consume@antu58-myskills
 codex plugin add okf-audit@antu58-myskills
 codex plugin add model-raw-requirements@antu58-myskills
 codex plugin add suben@antu58-myskills
+codex plugin add engineering-test@antu58-myskills
 codex plugin add paico-design@antu58-myskills
 codex plugin add flow-closure-audit@antu58-myskills
 codex plugin add ui-auto-test@antu58-myskills
@@ -92,6 +100,7 @@ codex plugin remove okf-consume@antu58-myskills
 codex plugin remove okf-audit@antu58-myskills
 codex plugin remove model-raw-requirements@antu58-myskills
 codex plugin remove suben@antu58-myskills
+codex plugin remove engineering-test@antu58-myskills
 codex plugin remove paico-design@antu58-myskills
 codex plugin remove flow-closure-audit@antu58-myskills
 codex plugin remove ui-auto-test@antu58-myskills
@@ -113,6 +122,7 @@ $model-raw-requirements 将这些零散需求整理为可评审的业务模型�
 $suben 补足领域知识与原始证据，从目标和基本事实推导方案，提出独立验证办法。
 $paico-design 用派派协作设计规范评审桌面、网页和手机的会话、任务、设备与账号页，检查深浅主题、界面边界、原生导航与异步反馈。
 $flow-closure-audit 先严格只读逐页排查当前项目各端的业务逻辑闭环与三端不一致，输出分级问题报告。
+$engineering-test 根据本次变更选测并定向回归，汇报证据和未覆盖风险，临时记录不要进 Git。
 $ui-auto-test 为当前端编写隔离的全交互自动化 UI 回归测试，导出深浅双语与双视口真实截图并逐张目视复核。
 ```
 
@@ -155,6 +165,8 @@ plugins/model-raw-requirements/.codex-plugin/plugin.json
 plugins/model-raw-requirements/skills/model-raw-requirements/
 plugins/suben/.codex-plugin/plugin.json
 plugins/suben/skills/suben/
+plugins/engineering-test/.codex-plugin/plugin.json
+plugins/engineering-test/skills/engineering-test/
 plugins/ui-auto-test/.codex-plugin/plugin.json
 plugins/ui-auto-test/skills/ui-auto-test/
 plugins/flow-closure-audit/.codex-plugin/plugin.json

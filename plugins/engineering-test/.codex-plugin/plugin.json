@@ -1,0 +1,27 @@
+{
+  "name": "engineering-test",
+  "version": "1.0.0",
+  "description": "Risk-based test selection, targeted execution, release verification and regression maintenance across project stacks, with isolated Git-ignored test runs.",
+  "author": {
+    "name": "antu58",
+    "url": "https://github.com/antu58"
+  },
+  "homepage": "https://github.com/antu58/myskills",
+  "repository": "https://github.com/antu58/myskills",
+  "license": "MIT",
+  "keywords": ["testing", "qa", "regression", "acceptance", "test-selection", "artifacts"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "工程测试",
+    "shortDescription": "按变更影响选测、定向回归与验收，测试记录按运行隔离、默认不进 Git",
+    "longDescription": "沿用项目原生工具，按需求和风险选择最小可靠测试，覆盖直接 API、UI、端到端及真实问答等场景。维护 TESTING.md，将临时证据集中到已验证忽略的独立运行目录，支持预览后按次清理。",
+    "developerName": "antu58",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/antu58/myskills",
+    "defaultPrompt": [
+      "使用 $engineering-test 初始化项目测试入口与记录隔离，保留现有测试路径。",
+      "使用 $engineering-test 根据本次变更选测，定向运行并报告验收证据和未覆盖风险。"
+    ]
+  }
+}
