@@ -21,7 +21,7 @@ ACTIVE = ".engineering-ops-active"
 DONE = ".engineering-ops-finished"
 TEMPLATE = """# 本地运维清单
 
-仅登记引用，不写凭据值。按来源同步与轮换，凭据文件权限设为 0600。
+仅登记本地映射与受控引用，不写凭据值。按来源同步与轮换，私有文件权限设为 0600。
 
 | 文件名 | 环境与用途 | 信息来源（统一归档或密码库条目） | 同步与轮换方式 |
 | --- | --- | --- | --- |
@@ -62,7 +62,8 @@ def check_local():
         raise ValueError("本地清单不是独立普通文件")
 
 
-def verify(init):
+def verify(init=False, *, require_local=True):
+    """离线校验允许干净检出不建私有目录；实际运行必须先初始化。"""
     root = os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\n"))
     if not Path(root).samefile(Path.cwd()):
         raise ValueError("请从 Git 项目根执行")
@@ -74,10 +75,17 @@ def verify(init):
             raise ValueError(f"{path} 已有 Git 跟踪项；请人工审查，未修改索引")
     if LOCAL.exists():
         check_local()
-    elif not init:
+    elif not init and require_local:
         raise ValueError("缺少 .ops.local；请先授权执行 init")
     if os.path.lexists(IGNORE) and not regular(IGNORE):
         raise ValueError("根 .gitignore 不是独立普通文件")
+    try:
+        git("check-ignore", "--no-index", "--", "OPS.md", "ops/index.md")
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 1:
+            raise
+    else:
+        raise ValueError("OPS.md 或 ops/index.md 被忽略；请勿忽略公共入口或整个 ops/")
     data = IGNORE.read_bytes() if IGNORE.exists() else b""
     missing = [rule for rule in RULES if rule not in data.splitlines()]
     if missing:
@@ -99,7 +107,8 @@ def local_status(init):
         LOCAL.mkdir(mode=0o700, exist_ok=True)
         check_local()
         if not os.path.lexists(MANIFEST):
-            with MANIFEST.open("x", encoding="utf-8") as file:
+            fd = os.open(MANIFEST, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as file:
                 file.write(TEMPLATE)
     if not any(LOCAL.iterdir()):
         status = "目录为空，请核对配置来源"
@@ -174,5 +183,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         sys.exit(f"警告：{error}；请停止操作，勿向其他目录写入配置或记录。")
