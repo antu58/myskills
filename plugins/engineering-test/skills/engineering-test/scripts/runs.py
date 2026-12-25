@@ -10,9 +10,10 @@ import subprocess
 import sys
 from uuid import uuid4
 
-ROOT = Path("tests/.runs")
+TESTS = Path("tests")
+ROOT = TESTS / ".runs"
 IGNORE = Path(".gitignore")
-RULE = b"/tests/.runs/"
+RULES = (b"/tests/.runs/", b"tests/**/.local/")
 ID = re.compile(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{32}")
 ACTIVE = ".engineering-test-active"
 DONE = ".engineering-test-finished"
@@ -28,29 +29,66 @@ def check_directory(path):
         raise ValueError(f"非普通项目目录：{path}")
 
 
-def verify(init):
+def public_tree(root):
+    """只遍历项目测试树，不进入运行记录、私有资源、依赖和软链。"""
+    pending = [root] if root.is_dir() else []
+    while pending:
+        parent = pending.pop()
+        if (parent / ".git").exists():
+            raise ValueError(f"不支持嵌套 Git 仓库：{parent}")
+        files = []
+        with os.scandir(parent) as children:
+            for child in children:
+                if child.name == ".local":
+                    check_directory(parent / child.name)
+                elif child.name in {".runs", ".git", "node_modules", ".venv", "__pycache__"} or child.is_symlink():
+                    continue
+                elif child.is_dir():
+                    pending.append(parent / child.name)
+                elif child.is_file():
+                    files.append(child.name)
+        yield parent, files
+
+
+def check_ignored():
+    # 未建目录也要验证；批量探测下级 .gitignore 的反向规则。
+    probes = {b"tests/.runs/", b"tests/.local/", b"tests/__module__/.local/"}
+    probes.update(os.fsencode(parent.as_posix() + "/.local/") for parent, _ in public_tree(TESTS))
+    public = b"tests/index.md"
+    result = subprocess.run(["git", "check-ignore", "--no-index", "-z", "--stdin"],
+                            input=b"\0".join(probes | {public}) + b"\0", stdout=subprocess.PIPE)
+    if result.returncode not in (0, 1):
+        result.check_returncode()
+    ignored = set(result.stdout.split(b"\0"))
+    if public in ignored:
+        raise ValueError("tests/index.md 被忽略；请勿忽略整个 tests/ 或测试索引")
+    missing = probes - ignored
+    if missing:
+        raise ValueError(f"忽略失效：{os.fsdecode(min(missing))}；请检查冲突规则")
+
+
+def verify(init=False):
     root = os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\n"))
     if not Path(root).samefile(Path.cwd()):
         raise ValueError("请从 Git 项目根执行")
     check_directory(ROOT.parent)
     check_directory(ROOT)
-    if git("ls-files", "-z", "--", ROOT.as_posix()):
-        raise ValueError("tests/.runs 已有 Git 跟踪项；请人工审查，未修改索引")
+    if git("ls-files", "-z", "--", ROOT.as_posix(), ":(glob)tests/**/.local",
+           ":(glob)tests/**/.local/**"):
+        raise ValueError("tests/.runs/ 或 tests/**/.local/ 有 Git 跟踪项；请人工审查，未修改索引")
     if IGNORE.is_symlink() or (IGNORE.exists() and (
             not IGNORE.is_file() or IGNORE.stat().st_nlink != 1)):
         raise ValueError("根 .gitignore 不是独立普通文件")
     data = IGNORE.read_bytes() if IGNORE.exists() else b""
-    if RULE not in data.splitlines():
+    missing = [rule for rule in RULES if rule not in data.splitlines()]
+    if missing:
         if not init:
-            raise ValueError("根 .gitignore 缺少 /tests/.runs/；请先授权执行 init")
+            raise ValueError(f"根 .gitignore 缺少 {b', '.join(missing).decode()}；请先授权执行 init")
         with IGNORE.open("ab") as file:
             newline = b"\r\n" if b"\r\n" in data else b"\n"
             separator = newline if data and not data.endswith(b"\n") else b""
-            file.write(separator + RULE + newline)
-    try:
-        git("check-ignore", "--no-index", "-q", "--", "tests/.runs/")
-    except subprocess.CalledProcessError:
-        raise ValueError("/tests/.runs/ 忽略失效，请检查冲突规则") from None
+            file.write(separator + newline.join(missing) + newline)
+    check_ignored()
 
 
 def state(path):
@@ -67,7 +105,7 @@ def state(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for name in ("init", "start", "list", "finish", "clean"):
+    for name in ("init", "verify", "start", "list", "finish", "clean"):
         command = commands.add_parser(name)
         if name in ("finish", "clean"):
             command.add_argument("id")
@@ -75,8 +113,8 @@ def main():
             command.add_argument("--yes", action="store_true", help="确认删除此已结束的运行目录")
     args = parser.parse_args()
     verify(args.action == "init")
-    if args.action == "init":
-        print("已验证 /tests/.runs/")
+    if args.action in ("init", "verify"):
+        print("已验证 /tests/.runs/ 和 tests/**/.local/")
     elif args.action == "start":
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         path = ROOT / f"{stamp}-{uuid4().hex}"
@@ -109,5 +147,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         sys.exit(f"警告：{error}；请停止操作，勿向其他目录写入记录。")

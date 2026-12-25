@@ -1,7 +1,7 @@
 {
   "name": "engineering-test",
-  "version": "1.0.0",
-  "description": "Risk-based test selection, targeted execution, release verification and regression maintenance across project stacks, with isolated Git-ignored test runs.",
+  "version": "2.0.0",
+  "description": "Requirement-based testing with client and environment checklists, targeted regressions, AI behavior evaluations, release gates and Git-isolated evidence.",
   "author": {
     "name": "antu58",
     "url": "https://github.com/antu58"
@@ -13,15 +13,15 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "工程测试",
-    "shortDescription": "按变更影响选测、定向回归与验收，测试记录按运行隔离、默认不进 Git",
-    "longDescription": "沿用项目原生工具，按需求和风险选择最小可靠测试，覆盖直接 API、UI、端到端及真实问答等场景。维护 TESTING.md，将临时证据集中到已验证忽略的独立运行目录，支持预览后按次清理。",
+    "shortDescription": "按需求、端与环境定向回归，维护测试清单与发版准出证据",
+    "longDescription": "通过 TESTING.md 和 tests/index.md 定位需求清单，按影响定向回归，按客户端与环境执行准出检查。支持事故脱敏回放、AI 行为评测、离线一致性校验与运行记录隔离。",
     "developerName": "antu58",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
     "websiteURL": "https://github.com/antu58/myskills",
     "defaultPrompt": [
-      "使用 $engineering-test 初始化项目测试入口与记录隔离，保留现有测试路径。",
-      "使用 $engineering-test 根据本次变更选测，定向运行并报告验收证据和未覆盖风险。"
+      "使用 $engineering-test 建立测试章程与模块清单，按需拆分端和环境，验证索引与 Git 隔离。",
+      "使用 $engineering-test 从 tests/index.md 定位受影响的需求、端与环境，定向回归并报告证据、阻塞项和风险。"
     ]
   }
 }
