@@ -1,7 +1,7 @@
 {
   "name": "paico-design",
-  "version": "2.1.0",
-  "description": "PaiCo设计风格适用于派派协作及同类 AI 工作台的界面设计、实现和评审。按场景检查深浅主题、原生导航、会话与任务、设备、派派引擎、模型选择和 MCP 服务。",
+  "version": "2.2.0",
+  "description": "PaiCo设计风格适用于派派协作及同类 AI 工作台的界面设计、实现和评审。覆盖深浅主题、跨端导航、对话与话题、独立任务、设备换机、模型选择、MCP 服务和运营管理。",
   "author": {
     "name": "antu58",
     "url": "https://github.com/antu58"
