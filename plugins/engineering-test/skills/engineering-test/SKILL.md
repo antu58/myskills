@@ -27,20 +27,25 @@ metadata:
 | --- | --- |
 | [根 TESTING.md](assets/TESTING.md) | 80–150 行，只写快检、合并、发版准出与判定、补齐和清场流程，以及目录组织和总索引链接。不放业务用例、长命令。 |
 | [tests/index.md](assets/tests-index.md) | 回链根章程，链接公共环境与各环境准出清单；按需求列目录、职责、清单和模块索引。 |
-| [tests/shared/environment.md](assets/shared-environment.md) | 跨模块环境、设备、浏览器、本地栈与账号隔离；公共运行器、辅助库、夹具放在 `shared/`。 |
+| [tests/shared/environment.md](assets/shared-environment.md) | 跨模块环境、设备、浏览器、本地栈与账号隔离；`shared/` 直属公共脚本在此或总索引逐一登记。 |
 | [tests/模块/index.md](assets/module-index.md) | 模块专属前置、`.local/` 准备、脚本和原生测试定向命令；不复制公共配置。 |
 | [tests/模块/checklist.md](assets/module-checklist.md) | 每项写可观察的预期，覆盖正常、边界、反例及少量有量化预算的关键非功能要求。 |
 
-`tests/` 第一层按业务域（如 `auth/`、`chat/`）分。模块内按需建 `api/`（接口与协议）、`ui/`（浏览器与端）、`e2e/`（跨组件编排）、`evals/`（AI 评测）、`fixtures/`（可入库样本）。本地账号配置、非公开大样例仅放模块 `.local/`，密钥走安全注入。单次产物只进 `tests/.runs/<ID>/`。
+`tests/` 第一层按业务域分，模块内按需建 `api/`（协议）、`ui/`（界面）、`e2e/`（链路）、`evals/`（AI 评测）。
+
+- **入口与辅助**：四层入口在模块索引或清单逐一引用。纯辅助放 `shared/` 或 `fixtures/`，也可用 `common.*`、`*.fixture.*`；这些文件、`__init__.py` 及已登记入口直接导入的同目录 Python/JS/TS 辅助文件免单列。其他依赖显式登记。
+- **夹具与隔离**：`tests/fixtures/` 放跨模块或构建链路直接依赖的只读公共夹具；`tests/<模块>/fixtures/` 放专属合成样例和脱敏事故回放（Trace-to-Test）。本地账号配置、非公开大样例放模块 `.local/`，密钥走安全注入。单次产物只进 `tests/.runs/<ID>/`。
 
 ### 按项目复杂度选择清单
 
 - **默认一份**：模块只需 `checklist.md`。少量差异可加适用端和环境，如 `[自动][all][local]`；不需要时不加标签、不建额外目录。
-- **多端差异显著**：`checklist.md` 保留跨端行为和后端契约，差异拆到 `checklists/<client>.md`（[分端模板](assets/client-checklist.md)）。模块索引逐端登记链接和适用范围，明确 Web、桌面、iOS/iPadOS、Android、商业端等是共用、独立还是不适用。没有共通项时可只保留分端清单，总索引的清单列链接模块索引的清单段。改一端只选该端及受影响的共通项；共享契约变化覆盖所有调用端。
+- **多端差异显著**：`checklist.md` 保留跨端行为和后端契约，差异拆到 `checklists/<client>.md`（[分端模板](assets/client-checklist.md)）。模块索引逐端登记链接和适用范围（共用、独立或不适用）；分端清单必须回链 `../index.md`，通用清单建议回链 `index.md`。没有共通项时可只保留分端清单，总索引的清单列链接模块索引的清单段。改一端只选该端及受影响的共通项；共享契约变化覆盖所有调用端。
 - **多环境独立准出**：在总索引逐一登记 `tests/environments/<环境>.md`（[准出模板](assets/environment-checklist.md)），每份写明允许、禁止、必核。local 核隔离与回收，dev 核部署版本及专用账号联调，prod 仅经授权核验产物与只读线上结果，禁止写入、造数与破坏性验证。按阶段执行对应清单，前一环境通过不替代后一环境；发布后项不得预判。
 - **组合选测**：按行为筛选适用端和目标环境，再加该阶段环境必核项；按端和环境分别报告状态，不重复抄写公共用例。
 
-**清单格式**：每条一行 Markdown 列表，恰选一种覆盖方式。`[自动]` 后写具体脚本路径或反引号包裹的原生选择器；`[实拍复核]` 写自动采集入口和须逐张检查的视觉结果；`[人工必核]` 写操作和判据。文档链接相对当前文件；命令从项目根执行，脚本用 `tests/模块/api/文件` 等完整路径，模块内也可写 `api/文件`。四类脚本均须在所属模块索引或清单显式引用，不能只列目录。
+**清单格式**：`checklist.md`、`checklists/*.md`、`environments/*.md` 的每个 Markdown 列表项都算用例，一行一项且恰选一个覆盖标记。背景、前置与边界说明用普通段落或表格，不用无标记列表。
+
+`[自动]` 和 `[实拍复核]` 必须写脚本路径或反引号包裹的命令/选择器；后者还须写逐张核图判据。`[人工必核]` 写操作和判据。链接相对文档；命令从项目根执行，`tests/...` 指仓库路径，模块内可简写 `api/文件`。
 
 ## 从行为到证据
 
@@ -53,7 +58,9 @@ metadata:
 
 ## 离线校验与运行记录
 
-在目标 Git 根用 Python 3.9+ 和 Git 执行，`SKILL_DIR` 为本文件所在绝对目录。索引或脚本变化后及合并前运行 [一致性校验](scripts/validate_tests.py)；它不执行用例，也不验证原生选择器是否命中。以下各步按需执行，失败先停止相应操作。
+在目标 Git 根用 Python 3.9+ 直接调用已安装的 `$SKILL_DIR/scripts/runs.py` 与 `$SKILL_DIR/scripts/validate_tests.py`（`SKILL_DIR` 为本文件所在绝对目录）。**禁止复制 Skill 脚本到业务仓，包括 `tests/shared/`。** 索引或脚本变化后及合并前运行 [一致性校验](scripts/validate_tests.py)，不代替实跑。
+
+已有总调度器（如 `tests/run.py`）时只由一层管理记录：`verify` → `start` → 传 `RUN_DIR` 给子任务 → 所有写入进程退出后在 `finally` 中 `finish`，保留测试退出码。子任务复用目录，不重复分配。
 
 ```sh
 runs() { python3 "${SKILL_DIR:?}/scripts/runs.py" "$@"; }

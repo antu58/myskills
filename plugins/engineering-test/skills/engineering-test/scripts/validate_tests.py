@@ -18,19 +18,59 @@ ENV = TESTS / "shared/environment.md"
 ENVIRONMENTS = TESTS / "environments"
 COMMON = {"shared", "fixtures", "environments", "__pycache__", "node_modules"}
 LAYERS = ("api", "ui", "e2e", "evals")
-SUFFIXES = set(".py .sh .bash .zsh .fish .ps1 .bat .cmd .js .jsx .mjs .cjs "
-               ".ts .tsx .mts .cts .rb .pl .php .lua".split())
+JS = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
+SUFFIXES = JS | set(".py .sh .bash .zsh .fish .ps1 .bat .cmd .rb .pl .php .lua".split())
 DIRECTORY = re.compile(r"^\|\s*`(?:\./|tests/)?([\w.-]+)/`\s*\|")
 LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^\s)>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
-# 文档内的命令按项目根执行；技术层短路径相对所属模块。排除 URL 与路径片段。
-PATH = re.compile(r"(?<![\w./:-])(?:[\w@+.-]+/)+[\w@+.-]+(?![\w@+./-])")
+# 仅识别单行命令的工作目录与边界；不执行 shell，不读取或展开环境变量。
+VARIABLE = re.compile(r"\$(?:[A-Za-z_]\w*|\{[^}]+\})/")
+TOKEN = re.compile(
+    r"(?:\b(?:npm\s+--prefix|pnpm\s+--dir|yarn\s+--cwd)(?:\s+|=)|\(\s*cd\s+)"
+    r'''(?P<cwd>"[^"]+"|'[^']+'|[^\s;&|)`]+)(?:\s*&&)?'''
+    r"|(?P<end>[`;|)]|&&)"
+    r"|(?<![\w./:-])(?P<path>(?:[\w@+.-]+/)+[\w@+.-]+)(?![\w@+./-])"
+)
+PY_IMPORT = re.compile(r"^\s*(?:from\s+\.?(\w+)\s+import\b|(?:from\s+\.\s+)?import\s+(\w+))", re.M)
+JS_IMPORT = re.compile(
+    r"^\s*(?!//)(?:(?:import|export)\s+(?:[^;\n]*?\s+from\s+)?"
+    r"|(?:[^;\n]*?=\s*)?(?:require|import)\s*\(\s*)"
+    r'''['"]\./([^/'"]+)['"]''', re.M)
 ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 MARK = re.compile(r"\[(自动|实拍复核|人工必核)\]")
 
 
 def is_script(path):
-    return (path.name != "__init__.py" and not path.name.endswith(".d.ts")
+    return (path.name != "__init__.py" and not path.name.endswith((".d.ts", ".md", ".json", ".yaml", ".yml"))
             and (path.suffix.lower() in SUFFIXES or os.access(path, os.X_OK)))
+
+
+def imported_siblings(entry):
+    """仅认已登记入口的同目录直接导入，不递归猜测依赖。"""
+    if entry.suffix != ".py" and entry.suffix not in JS:
+        return
+    source = entry.read_text(encoding="utf-8-sig", errors="replace")
+    if entry.suffix == ".py":
+        for module, name in PY_IMPORT.findall(source):
+            yield (module or name) + ".py"
+    else:
+        for name in JS_IMPORT.findall(source):
+            yield name
+            if Path(name).suffix not in JS:
+                for suffix in JS:
+                    yield name + suffix
+
+
+def orphan_scripts(folder, refs):
+    for parent, files in runs.public_tree(folder):
+        if {"shared", "fixtures"}.intersection(parent.relative_to(folder).parts):
+            continue
+        scripts = {name for name in files if is_script(parent / name)
+                   and Path(name).stem != "common" and ".fixture." not in name}
+        entries = {name for name in scripts if parent / name in refs}
+        if scripts != entries:
+            helpers = {dep for entry in entries for dep in imported_siblings(parent / entry)}
+            for name in sorted(scripts - entries - helpers):
+                yield parent / name
 
 
 def lines(text):
@@ -62,7 +102,7 @@ class Audit:
     def references(self, line, doc, where, module, code):
         refs = set()
         for link in ([] if code else LINK.findall(line)):
-            if re.match(r"(?:[a-zA-Z][\w+.-]*:|//|#)", link):
+            if VARIABLE.match(link) or re.match(r"(?:[a-zA-Z][\w+.-]*:|//|#)", link):
                 continue
             name = unquote(re.split(r"[#?]", link)[0])
             refs.add(self.target(doc.parent, name, where))
@@ -72,16 +112,27 @@ class Audit:
                 self.errors.append(f"{where}：模块目录不存在：tests/{directory[1]}/")
         if doc == CHARTER:
             return refs
-        for token in PATH.findall(LINK.sub("", line)):
-            path = Path(token.rstrip("."))
+        cwd = None
+        for token in TOKEN.finditer(VARIABLE.sub("/", LINK.sub("", line))):
+            if token["cwd"]:
+                cwd = Path(token["cwd"].strip("'\""))
+                continue
+            if token["end"]:
+                cwd = None
+                continue
+            path = Path(token["path"].rstrip("."))
             if len(path.parts) < 2:
                 continue
             root = path.parts[0]
             base = Path()
-            if root == "..":
+            if cwd is not None and root != "tests":
+                base = cwd
+            elif root == "..":
                 base = doc.parent
             elif module and root in LAYERS:
                 base = module
+            elif doc == INDEX and root == "shared":
+                base = TESTS
             # 无扩展名的入口也须显式登记；目录示例以 / 结尾。
             in_layer = root in LAYERS or (root == "tests" and any(p in LAYERS for p in path.parts[:-1]))
             if in_layer or path.suffix.lower() in SUFFIXES:
@@ -97,26 +148,34 @@ class Audit:
         if doc == CHARTER and not 80 <= len(text.splitlines()) <= 150:
             self.warnings.append("TESTING.md 建议保持 80–150 行，只放流程和目录导航")
         items = 0
-        table = False
+        table = None
         for num, line, code in lines(text):
             where = f"{doc}:{num}"
             found = self.references(line, doc, where, module, code)
             refs.update(found)
             if not checklist or code:
                 continue
-            # 每个列表项或 Markdown 表格数据行是一条用例。
-            row = line.startswith("|")
-            data = row and table and not re.fullmatch(r"[|\s:-]+", line)
-            table = row
-            if not (ITEM.match(line) or data):
+            # 普通说明表不算用例；兼容带覆盖列的旧清单表。
+            if not line.startswith("|"):
+                table = None
+            elif table is None:
+                table = "覆盖" in line
+                continue
+            if not (ITEM.match(line) or (table and not re.fullmatch(r"[|\s:-]+", line))):
                 continue
             items += 1
             marks = MARK.findall(line)
             if len(marks) != 1:
                 self.errors.append(f"{where}：每项须有且仅有一个覆盖标记 [自动] / [实拍复核] / [人工必核]")
-            elif marks == ["自动"] and not (any(p.suffix != ".md" for p in found)
-                                         or re.search(r"`[^`]+`", line.partition("[自动]")[2])):
-                self.errors.append(f"{where}：[自动] 缺脚本路径或反引号内的原生选择器")
+            elif marks[0] in ("自动", "实拍复核"):
+                marker = f"[{marks[0]}]"
+                selectors = re.findall(r"`([^`]+)`", line.partition(marker)[2])
+                # 仅指向说明或截图不算采集入口。
+                output = r"\S+\.(?:md|png|jpe?g|webp|gif|mp4)"
+                command = any(s.strip() and not re.fullmatch(output, s.strip(), re.I) for s in selectors)
+                if not command and not any(p.is_file() and is_script(p) for p in found):
+                    missing = "缺采集入口" if marks[0] == "实拍复核" else "缺自动入口"
+                    self.errors.append(f"{where}：{marker} {missing}，请写脚本路径或反引号内的命令/原生选择器")
         if checklist and not items:
             self.errors.append(f"{doc}：缺少测试清单条目")
         return refs
@@ -143,17 +202,17 @@ class Audit:
                 self.errors.append(f"{INDEX}：未登记 {common}")
             docs.append(common)
         for doc in docs:
-            refs.update(self.document(doc, module, checklist=True))
+            links = self.document(doc, module, checklist=True)
+            if doc != common and index not in links:
+                self.errors.append(f"{doc}：缺少回链 {index}")
+            refs.update(links)
         for layer in LAYERS:
             folder = module / layer
             if folder.is_symlink():
                 self.errors.append(f"脚本目录不可为软链：{folder}")
                 continue
-            for parent, files in runs.public_tree(folder):
-                for name in sorted(files):
-                    path = parent / name
-                    if is_script(path) and path not in refs:
-                        self.errors.append(f"孤儿脚本：{path}；请在所属模块索引或清单中引用")
+            for path in orphan_scripts(folder, refs):
+                self.errors.append(f"孤儿脚本：{path}；请在所属模块索引或清单中引用")
 
     def project(self):
         if INDEX not in self.document(CHARTER):
@@ -162,7 +221,11 @@ class Audit:
         for required in (CHARTER, ENV):
             if required not in entries:
                 self.errors.append(f"{INDEX}：缺少到 {required} 的相对链接")
-        self.document(ENV)
+        public = entries | self.document(ENV)
+        if ENV.parent.is_dir() and not ENV.parent.is_symlink():
+            for path in sorted(ENV.parent.iterdir()):
+                if not path.is_symlink() and path.is_file() and is_script(path) and path not in public:
+                    self.warnings.append(f"未登记公共脚本：{path}；请在 {ENV} 或 {INDEX} 中引用")
         if not TESTS.is_dir():
             return
         for doc in self.registered(ENVIRONMENTS, INDEX, entries):

@@ -17,4 +17,4 @@
 [local 隔离](environments/local.md) · [dev 联调](environments/dev.md) · [prod 产物与只读验收](environments/prod.md)
 -->
 
-跨模块运行器、辅助库和共享夹具归 `shared/`。运行记录与本地资源不作为模块登记。
+`tests/shared/` 放跨模块运行器和辅助库，直属脚本在此或公共环境说明逐一登记。`tests/fixtures/` 放跨模块或构建链路直接依赖的只读公共夹具，不作为业务模块登记。`tests/<模块>/fixtures/` 放模块专属合成样例和脱敏线上事故回放样本（Trace-to-Test）。

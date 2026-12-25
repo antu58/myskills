@@ -13,6 +13,7 @@ RULES = "/tests/.runs/\ntests/**/.local/\n"
 INDEX = "tests/index.md"
 MODULE = "tests/auth/index.md"
 CHECK = "tests/auth/checklist.md"
+ENV = "tests/shared/environment.md"
 CLIENT = "tests/auth/checklists/web-desktop.md"
 PROD = "tests/environments/prod.md"
 
@@ -114,7 +115,7 @@ class Validation(Project):
     def setUp(self):
         super().setUp()
         for source, target in (("TESTING.md", "TESTING.md"), ("tests-index.md", INDEX),
-                               ("shared-environment.md", "tests/shared/environment.md"),
+                               ("shared-environment.md", ENV),
                                ("module-index.md", MODULE), ("module-checklist.md", CHECK)):
             self.template(source, target)
         self.put(".gitignore", RULES)
@@ -130,6 +131,40 @@ class Validation(Project):
         self.put(MODULE, "\n[接口](api/login.py) · `ui/mobile/login.spec.ts` · `e2e/smoke`\n", "a")
         self.put(CHECK, "\n- [自动][all][local] `tests/auth/evals/grader.sh` 应拒绝越权操作。\n", "a")
         self.assertIn("0 个错误，0 个警告", self.validate())
+
+    def test_installed_skill_and_fixture_contract(self):
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        for doc in (skill, (self.root / ENV).read_text(encoding="utf-8")):
+            for term in ("禁止复制", "tests/shared/", "$SKILL_DIR/scripts/", "verify", "start", "finish"):
+                self.assertIn(term, doc)
+        for doc in (skill, (self.root / INDEX).read_text(encoding="utf-8")):
+            for term in ("tests/fixtures/", "只读", "tests/<模块>/fixtures/", "Trace-to-Test"):
+                self.assertIn(term, doc)
+        self.put("tests/fixtures/build/input.json")
+        self.put("tests/auth/fixtures/replay.json")
+        self.assertFalse((self.root / "tests/shared/runs.py").exists())
+        self.validate()
+
+    def test_monorepo_command_scope(self):
+        self.put("apps/web/src/login.spec.ts")
+        self.put("src/root.ts")
+        self.put(MODULE, "\n`npm --prefix apps/web test -- src/login.spec.ts` · `src/root.ts`\n"
+                 "```sh\npnpm --dir ./apps/web test src/login.spec.ts && node src/root.ts\n```\n", "a")
+        self.put(CHECK, "\n- [自动] `yarn --cwd 'apps/web' test src/login.spec.ts`\n"
+                 "- [自动] `(cd apps/web && npm test -- src/login.spec.ts)`\n", "a")
+        self.validate()
+        self.put("apps/web/tests/auth/api/missing.py")
+        self.put(MODULE, "\n`npm --prefix=apps/web test src/root.ts tests/auth/api/missing.py`\n", "a")
+        out = self.validate("脚本不存在：apps/web/src/root.ts")
+        self.assertIn("脚本不存在：tests/auth/api/missing.py", out)
+
+    def test_variable_paths_are_not_repository_paths(self):
+        self.put(ENV, '\n`python3 "$SKILL_DIR/scripts/runs.py" verify`\n'
+                 '`python3 "${SKILL_DIR:?}/scripts/validate_tests.py" --strict`\n'
+                 '[外部](${TOOLS}/scripts/other.py) · `$BIN/tools/more.sh`\n', 'a')
+        self.validate()
+        self.put(ENV, "`$BIN/tools/run.sh` · `tests/shared/missing.sh`\n", "a")
+        self.validate("脚本不存在：tests/shared/missing.sh")
 
     def test_root_links_and_strict_warning(self):
         self.put("TESTING.md", "[测试](tests/index.md)\n")
@@ -162,6 +197,35 @@ class Validation(Project):
         out = self.validate("孤儿脚本：tests/auth/api/session.py")
         self.assertIn("孤儿脚本：tests/auth/e2e/go", out)
 
+    def test_helper_conventions_and_direct_sibling_imports(self):
+        directory = "tests/auth/api/"
+        for name in ("__init__.py", "common.py", "user.fixture.ts", "shared/helper.py", "fixtures/data.js",
+                     "helpers.py", "client.ts", "mock.cjs", "setup.js"):
+            self.put(directory + name)
+        self.put(directory + "entry.py", "from .helpers import make_user\n# import unused\n")
+        self.put(directory + "entry.ts", "import { login } from './client';\n"
+                 "const mock = require('./mock.cjs');\nimport './setup.js';\n")
+        self.put(MODULE, "\n`api/entry.py` · `api/entry.ts`\n", "a")
+        self.validate()
+        self.put(directory + "unused.py")
+        self.put(directory + "common.spec.ts")
+        out = self.validate("孤儿脚本：tests/auth/api/unused.py")
+        self.assertIn("孤儿脚本：tests/auth/api/common.spec.ts", out)
+        self.put(MODULE, "\n`api/common.spec.ts` · `api/unused.py`\n", "a")
+        self.validate()
+
+    def test_shared_direct_scripts_need_public_reference(self):
+        for name in ("__init__.py", "README.md", "types.d.ts", "metadata.json", "lib/helper.py"):
+            self.put("tests/shared/" + name)
+        self.put("tests/shared/probe.py")
+        self.put("tests/shared/smoke.sh")
+        self.put(MODULE, "\n`tests/shared/probe.py`\n", "a")
+        self.assertIn("0 个错误，2 个警告", self.validate(strict=False))
+        self.validate("未登记公共脚本：tests/shared/probe.py")
+        self.put(ENV, "\n[探针](probe.py)\n", "a")
+        self.put(INDEX, "\n`shared/smoke.sh`\n", "a")
+        self.validate()
+
     def test_fenced_commands_and_private_tree(self):
         self.put("tests/auth/api/session.py")
         self.put("tests/auth/api/.local/private.py")
@@ -180,6 +244,25 @@ class Validation(Project):
         self.assertEqual(out.count("覆盖标记"), 3)
         self.put(CHECK, "# 只有标题\n")
         self.validate("缺少测试清单条目")
+
+    def test_review_entry_and_background_table(self):
+        self.put("tests/auth/ui/capture.ts")
+        self.put(CHECK, "说明段落。\n\n| 前置 | 边界 |\n| --- | --- |\n| 沙箱 | 只读 |\n\n"
+                 "- [实拍复核][web] `login screenshot` 核图。\n"
+                 "- [实拍复核] `capture --out page.png` 核图。\n"
+                 "- [实拍复核] [采集](ui/capture.ts) 逐张核对。\n")
+        self.validate()
+        self.put(CHECK, "- [实拍复核] 核对登录页。\n- [实拍复核] [说明](index.md)\n"
+                 "- [实拍复核] 对比 `login.png`\n- 前置无标记\n", "a")
+        out = self.validate("覆盖标记")
+        self.assertEqual(out.count("缺采集入口"), 3)
+
+    def test_client_requires_module_backlink(self):
+        self.put(MODULE, "\n[桌面](checklists/web-desktop.md)\n", "a")
+        self.put(CLIENT, "[总索引](../../index.md)\n- [人工必核] 核对窗口。\n")
+        self.validate(f"{CLIENT}：缺少回链 {MODULE}")
+        self.put(CLIENT, "\n[模块](../index.md#clients)\n", "a")
+        self.validate()
 
     def test_local_missing_or_negated(self):
         self.put(".gitignore", "/tests/.runs/\n")
@@ -203,7 +286,7 @@ class Validation(Project):
         self.template("client-checklist.md", CLIENT)
         self.validate(f"{MODULE}：未登记 {CLIENT}")
         self.put(MODULE, "\n[桌面](checklists/web-desktop.md) [手机](checklists/ios.md)\n", "a")
-        self.put("tests/auth/checklists/ios.md", "- [自动] [脚本](../ui/ios.ts)\n")
+        self.put("tests/auth/checklists/ios.md", "[模块](../index.md)\n- [自动] [脚本](../ui/ios.ts)\n")
         self.put("tests/auth/ui/ios.ts")
         self.validate()
         (self.root / CHECK).unlink()
@@ -222,6 +305,7 @@ class Validation(Project):
         self.put("tests/environments/dev.md", "- [自动] `tests/shared/probe.py`\n- 无标记\n")
         self.assertIn("覆盖标记", self.validate("脚本不存在：tests/shared/probe.py"))
         self.put("tests/shared/probe.py")
+        self.put(ENV, "\n[探针](probe.py)\n", "a")
         self.put("tests/environments/dev.md", "- [自动] `tests/shared/probe.py`\n")
         self.validate()
 
