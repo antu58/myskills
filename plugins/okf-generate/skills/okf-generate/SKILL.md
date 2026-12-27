@@ -3,7 +3,7 @@ name: okf-generate
 description: Create, update, migrate, repair, or validate a Chinese-first Open Knowledge Format (OKF) v0.3 project documentation bundle, including recording provenance, lifecycle status, and human verifications. Use when asked to write, bootstrap, enrich, refactor, migrate, or check architecture docs, service/API/data/event/runbook/ADR documentation, or knowledge-base bundles; Chinese is the default unless the user or existing documentation requires another language. Use okf-consume instead for read-only Q&A and trust/staleness audits.
 license: MIT
 metadata:
-  version: "0.3.2"
+  version: "0.3.3"
   spec: "OKF v0.3"
   publisher: antu58
 ---
@@ -75,13 +75,13 @@ metadata:
 2. **署名与核验**：语义新增或变更时更新 `generated: { by, at }`；保留原有 `verified` 列表。注意：语义变更使 `generated.at` 晚于旧 `verified[].at` 时，原有核验不再计入当前可信层级，需在交付汇报中提醒用户重新核验。
 3. **状态与废弃**：
    - 正常生效文档省略 `status`（缺省即 `stable`）；
-   - 未完善或待负责人确认的文档设 `status: draft`；
+   - 未完善或待确认的内容设 `status: draft`。草稿只作线索。已批准的用户例子说明应有行为，代码和实测说明现状，有分歧时分别链接来源与待裁决点。
    - 废弃或改名迁移的文档保留原文件与历史，设 `status: deprecated` 并用 `superseded_by: /新路径.md` 指向替代文档，在正文说明原因；纯移动/改名未改语义时保留原有 `generated` 和 `verified`。
 4. **保鲜期**：仅在来源存在明确复审/刷新周期时填写 `stale_after`，不要凭空猜测日期。
 
 ### 6. 编写索引与日志
 
-1. 更新所有变动目录的 `index.md`，按主题分组，条目格式为 `* [标题](相对路径.md) - 一句话简介`（与目标概念的 `description` 保持一致）。
+1. 更新所有变动目录的 `index.md`，按主题分组，条目格式为 `* [标题](相对路径.md) - 一句话简介`。简介可准确精简目标概念的 `description`，保留适用范围、权限边界与例外。要求逐字一致时由索引生成器直接复用原字段。
 2. **仅根目录 `index.md` 允许写 Frontmatter**：声明 `okf_version: "0.3"`、`title`、`description`（一句话说明本知识包覆盖范围及适用场景，供 Agent 选择知识包），已知协议时可写 `license`。更新根索引时保留其既有 Frontmatter。子目录 `index.md` 不得写 Frontmatter。
 3. 更新 `log.md`（不得写 Frontmatter）：使用 `## YYYY-MM-DD` 标题，**最新日期置顶**，简洁记录本次新增、修改、废弃或迁移事项。
 

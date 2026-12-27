@@ -80,7 +80,7 @@ Write one testable obligation or constraint per rule.
 
 ### Decision backlog
 
-Use stable IDs such as `DQ-001`.
+Only create this section for actual unresolved questions. Use stable IDs such as `DQ-001`.
 
 For each item record:
 
@@ -132,9 +132,6 @@ docs/
   data-models/
     index.md
     domain-model.md
-  decisions/
-    index.md
-    open-decisions.md
   references/
     index.md
     source-materials.md

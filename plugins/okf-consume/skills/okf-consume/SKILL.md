@@ -3,7 +3,7 @@ name: okf-consume
 description: Read, search, and answer questions from an Open Knowledge Format (OKF) v0.3 documentation bundle (or compatible v0.1/v0.2 bundle), reporting provenance, trust tier, freshness, status, and attestation verdicts for every concept used. Use when asked to look up architecture, service, API, table, policy, runbook, or metric knowledge from an OKF directory, audit stale/deprecated/unverified docs, or resolve conflicting docs; responds in Chinese by default unless the user requests another language. Read-only—use okf-generate to create, edit, migrate, repair, or record verifications.
 license: MIT
 metadata:
-  version: "0.3.2"
+  version: "0.3.3"
   spec: "OKF v0.3"
   publisher: antu58
 ---
@@ -67,7 +67,7 @@ metadata:
    - 至少有一条 `human:` 核验 -> **人工已核验（`human-reviewed`）**
    - 若存在核验记录但全部早于 `generated.at`，需明确说明“该文档在最近一次语义修改后尚未重新核验”。
 2. **生命周期状态（Status）**：缺省即 `stable`。
-   - `draft`：可用，但明确提示为草稿、待审。
+   - `draft` 仅作待审线索。`--current` 仍能搜到草稿，检索命中不表示获批。
    - `deprecated`：不得作为当前有效结论呈现；沿 `superseded_by`（缺省时在正文/链接中查找）跳转到替代文档并告知用户。
    - 其他未知状态：按非当前有效处理，原样展示状态值。
 3. **保鲜期（Freshness）**：当前时间达到或超过 `stale_after`（纯日期按当日 UTC 00:00 算）即判定为**已过期（stale）**，需标明过期日期；`stale_after` 无法解析时按过期处理并提示格式异常。注意：“过期”表示需要复核，不等于内容必然错误。
@@ -75,14 +75,9 @@ metadata:
 
 ### 5. 处理多文档冲突
 
-若两篇概念文档存在矛盾，按以下顺序逐级裁决（第一项出现差异即定胜负），并向用户明确说明冲突与取舍依据：
+先分清问题。已批准的规范与产品例子说明应当怎样，授权范围内可核的真实代码与实测说明现在怎样。知识包没有原始依据就注明缺口。草稿即使更新、更详细或有核验记录，也不能压过已核验的稳定文档、已批准规范或真实代码。
 
-1. 当前有效状态（`stable` 或 `draft`）优先于已废弃或未知状态；
-2. 更高可信层级优先：`human-reviewed` > `machine-confirmed` > `unverified`；
-3. 未过期优先于已过期；
-4. 较新的 `generated.at` 优先。
-
-若上述条件仍无法决出，并列展示双方说法及各自出处。
+只在适用范围相同的稳定文档之间比较来源、核验和时效。版本与生效范围不明、权威来源冲突时并列证据，交产品裁决。不要把最新生成时间当作批准。详见[冲突裁决](references/trust.md#冲突裁决顺序)。
 
 ### 6. 处理可核验计算（仅在查询指标数值且存在 `Attested Computation` 时）
 

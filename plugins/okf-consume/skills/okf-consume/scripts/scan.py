@@ -279,7 +279,9 @@ def describe(bundle: Bundle, path: Path, meta: dict, now: datetime) -> dict:
 
     status = meta.get("status")
     status = "stable" if blank(status) else str(status)
-    if status not in ("stable", "draft", "deprecated"):
+    if status == "draft":
+        notes.append("draft: 草稿仅供查找线索，不裁决已批准规则与实际行为的冲突")
+    elif status not in ("stable", "deprecated"):
         notes.append(f"unknown status {status!r}: not current")
     superseded_by = meta.get("superseded_by")
     replacement = bundle.concept_id(path, superseded_by) if status == "deprecated" else None
@@ -378,6 +380,8 @@ def main(argv: list[str] | None = None) -> int:
             continue
         concepts.append(describe(bundle, path, meta, now))
     selected = [c for c in concepts if matches(c, args, root)]
+    # --current 保留 OKF 的可检索范围。先读稳定文档，草稿不会因时间更新而抢先。
+    selected.sort(key=lambda c: (not c["current"], c["status"] == "draft"))
 
     summary = {
         "concepts": len(concepts),

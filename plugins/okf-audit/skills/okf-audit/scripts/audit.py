@@ -2,7 +2,7 @@
 """Heuristic quality & consistency auditor for OKF v0.3 documentation bundles.
 
 Checks signals that structural validators cannot catch:
-  - Q101: Historical/process comparison noise ("以前/本次重构/替代旧版/兼容旧版...")
+  - Q101: Historical/process comparison noise ("以前/本次重构/替代旧版...")
   - Q102: One-off acceptance diary / progress-report phrasing in concept body
   - Q103: Potential unnecessary negative phrasing (review whether redline or noise)
   - Q201: Index summary drift or unlisted concept files in directory index.md
@@ -51,7 +51,7 @@ class Finding:
 PROCESS_NOISE_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"(以前|此前|早期版本|原方案|旧方案|旧架构|上一版|相比旧版|旧版本中|旧版本已)"), "疑似历史演进对比表述"),
     (re.compile(r"(本次重构|本次改动|本次修改|本次更新|本次上线|本次交付|本次迁移)"), "疑似阶段性提交/重构口吻"),
-    (re.compile(r"(已彻底移除|已移除旧|已废弃旧|替代旧版|兼容旧版|兼容未返回.{0,12}旧)"), "疑似旧版过渡/清理过程描述"),
+    (re.compile(r"(已彻底移除|已移除旧|已废弃旧|替代旧版)"), "疑似旧版过渡/清理过程描述"),
     (re.compile(r"(从.{1,14}改为|原先.{1,18}现改为|不再沿用旧)"), "疑似“以前怎样/现在怎样”过程噪音"),
 ]
 
@@ -286,7 +286,7 @@ def audit_indexes(
     findings: list[Finding],
 ) -> None:
     """Check each directory's index.md against concept files and their descriptions."""
-    dirs_with_concepts: dict[Path, list[Path]] = {}
+    dirs_with_concepts: dict[Path, list[Path]] = {bundle_root: []}
     for concept_path in concepts:
         dirs_with_concepts.setdefault(concept_path.parent, []).append(concept_path)
 
@@ -306,7 +306,7 @@ def audit_indexes(
 
         index_text = index_path.read_text(encoding="utf-8", errors="replace")
         _, idx_body, idx_start = parse_frontmatter(index_text)
-        linked_targets: dict[Path, tuple[int, str]] = {}
+        linked_targets = set()
 
         for line_no, line in iter_non_code_lines(idx_body, idx_start):
             m = INDEX_ITEM_RE.match(line)
@@ -315,26 +315,22 @@ def audit_indexes(
             raw_target = urllib.parse.unquote(m.group(2).split("#", 1)[0].strip())
             if raw_target.startswith(("http://", "https://", "mailto:")):
                 continue
-            target_path = (directory / raw_target).resolve()
+            base = bundle_root if raw_target.startswith("/") else directory
+            target_path = (base / raw_target.lstrip("/")).resolve()
             summary = (m.group(3) or "").strip()
-            linked_targets[target_path] = (line_no, summary)
-
-            if target_path in concepts:
-                concept_desc = str(concepts[target_path].get("description") or "").strip()
-                if concept_desc and summary:
-                    if normalize_summary(summary) != normalize_summary(concept_desc):
-                        findings.append(
-                            Finding(
-                                code="Q201",
-                                severity="medium",
-                                path=rel_display(index_path, bundle_root),
-                                line=line_no,
-                                message=(
-                                    f"索引简介与目标概念 `description` 不一致："
-                                    f"索引为「{summary}」，目标为「{concept_desc}」"
-                                ),
-                            )
-                        )
+            linked_targets.add(target_path)
+            description = str(concepts.get(target_path, {}).get("description") or "").strip()
+            if description and summary and normalize_summary(summary) != normalize_summary(description):
+                findings.append(
+                    Finding(
+                        code="Q201",
+                        severity="low",
+                        path=rel_display(index_path, bundle_root),
+                        line=line_no,
+                        message=f"请复核简介是否准确精简了「{description}」",
+                        excerpt=summary,
+                    )
+                )
 
         for concept_path in sorted(concept_files):
             if concept_path.resolve() not in linked_targets:
@@ -347,36 +343,6 @@ def audit_indexes(
                         message=f"同级概念文档未收录在 `index.md`：{concept_path.name}",
                     )
                 )
-
-    # Also check root index.md description drift for nested concept links
-    root_index = bundle_root / "index.md"
-    if root_index.exists():
-        root_text = root_index.read_text(encoding="utf-8", errors="replace")
-        _, root_body, root_start = parse_frontmatter(root_text)
-        for line_no, line in iter_non_code_lines(root_body, root_start):
-            m = INDEX_ITEM_RE.match(line)
-            if not m:
-                continue
-            raw_target = urllib.parse.unquote(m.group(2).split("#", 1)[0].strip())
-            if raw_target.startswith(("http://", "https://", "mailto:")):
-                continue
-            target_path = (bundle_root / raw_target).resolve()
-            summary = (m.group(3) or "").strip()
-            if target_path in concepts and target_path.parent != bundle_root:
-                concept_desc = str(concepts[target_path].get("description") or "").strip()
-                if concept_desc and summary and normalize_summary(summary) != normalize_summary(concept_desc):
-                    findings.append(
-                        Finding(
-                            code="Q201",
-                            severity="medium",
-                            path=rel_display(root_index, bundle_root),
-                            line=line_no,
-                            message=(
-                                f"根索引简介与目标概念 `description` 不一致（{raw_target}）："
-                                f"索引为「{summary}」，目标为「{concept_desc}」"
-                            ),
-                        )
-                    )
 
 
 def audit_repo_readmes(bundle_root: Path, repo_root: Path, findings: list[Finding]) -> None:

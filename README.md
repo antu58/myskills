@@ -154,6 +154,10 @@ plugins/paico-design/.codex-plugin/plugin.json
 plugins/paico-design/skills/paico-design/
 ```
 
+## 本地回归
+
+在仓库根运行 `python3 -B -m unittest discover -s tests -v`，用临时知识包复核需求建模、生成、检索、审计与设计引用。YAML 解析沿用脚本已有的 PyYAML 或 Ruby Psych。
+
 ## License
 
 MIT。第三方组件说明见 `THIRD_PARTY_NOTICES.md`。

@@ -33,7 +33,7 @@ TYPE_FIELD = re.compile(r"^type:\s*\S.*$", re.MULTILINE)
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, help="Business-model Markdown file or directory")
+    parser.add_argument("root", nargs="?", type=Path, help="Markdown file or bundle root (default: docs or existing docs/okf)")
     parser.add_argument(
         "--expect",
         default="process,sequence,state,erd,rules",
@@ -53,10 +53,23 @@ def markdown_files(root: Path) -> list[Path]:
 def frontmatter(text: str) -> str | None:
     if not text.startswith("---\n"):
         return None
-    end = text.find("\n---\n", 4)
+    end = (text + "\n").find("\n---\n", 4)
     if end < 0:
         return None
     return text[4:end]
+
+
+def default_root() -> Path:
+    fallback = None
+    for folder in (Path("docs"), Path("docs/okf")):
+        index = folder / "index.md"
+        if index.is_file():
+            header = frontmatter(index.read_text(encoding="utf-8-sig"))
+            if header and re.search(r"^okf_version:", header, re.M):
+                return folder
+            if header and fallback is None:
+                fallback = folder
+    return fallback or Path("docs")
 
 
 def resolve_link(root: Path, source: Path, target: str) -> Path | None:
@@ -72,7 +85,7 @@ def resolve_link(root: Path, source: Path, target: str) -> Path | None:
 
 def main() -> int:
     args = parse_args()
-    root = args.root.resolve()
+    root = (args.root or default_root()).resolve()
     files = markdown_files(root)
     model_root = root if root.is_dir() else root.parent
     errors: list[str] = []
@@ -124,8 +137,6 @@ def main() -> int:
         if count > 1:
             errors.append(f"duplicate decision ID: {identifier} ({count} occurrences)")
 
-    if not mentioned_decision_ids:
-        warnings.append("no DQ-NNN decision IDs found; verify that no ambiguity was suppressed")
     if not re.search(r"(source|来源|引用|traceab)", combined, re.IGNORECASE):
         warnings.append("no obvious source/traceability section found")
 

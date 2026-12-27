@@ -1,31 +1,31 @@
 ---
 name: paico-design
 description: >-
-  PaiCo设计风格适用于派派协作及同类 AI 工作台的界面设计、实现和评审。覆盖深浅主题、跨端导航、对话与话题、独立任务、设备换机、模型选择、MCP 服务和运营管理。
+  PaiCo设计风格适用于派派协作及同类 AI 工作台的界面设计、实现和评审。覆盖深浅主题、跨端布局、表单、消息与异步反馈的视觉及无障碍规范。业务规则以项目为准。
   Use to design, build or review minimal cool-gray AI collaboration interfaces on Web, Electron, iOS, iPadOS and Android, including streaming chat, async decisions, device and account settings.
 license: MIT
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   display_name: "PaiCo设计风格"
   publisher: antu58
 ---
 
 # PaiCo设计风格
 
-先确认平台、可用宽度和用户正在做的事。查现有主题令牌（按用途命名的样式值）和组件，按场景选用下列规则。在其他产品中只采用用户指定的部分。
+先读目标项目的 `DESIGN.md`、`AGENTS.md` 和适用的 `tests/` 共用清单，按已批准的行为复用项目主题令牌和组件。本包只管呈现与无障碍。规则冲突交产品裁决，通用示例不能替项目决定优先级、入口、权限或默认值。
 
 ## 先定层级
 
 - 对话、任务和搜索直接铺在工作画布上。账号和偏好用冷灰底配白卡，深色用深黑底配暗灰卡。
 - 靠字重、明度和间距分主次。外层已有边界，内部操作用柔底或透明文字。输入聚焦只加深中性细边。
-- 返回、菜单和确认用平台原生控件。异步状态跟随发起对象，任务可回到原消息，决策在原卡提交并回显。
+- 返回、菜单和确认用平台原生控件。异步状态靠近关联对象，返回时恢复焦点与阅读位置。
 
 ## 按场景查阅
 
 - [视觉基础](references/DESIGN.md)与[视觉细节](references/visual-craft.md)涵盖配色、头像、边界、圆角、阴影和顶部提示。
-- [跨端导航](references/cross-platform-craft.md#导航与布局)区分手机四栏、大屏侧栏与折叠切换。同篇查窗口、原生控件和表单。
-- [主会话与话题](references/workspace-patterns.md#主会话与话题)、[输入与排队](references/workspace-patterns.md#对话底部与异步活动)、[消息反馈](references/workspace-patterns.md#消息反馈)和[任务动态](references/workspace-patterns.md#任务与动态)。
-- [设备与个人设置](references/workspace-patterns.md#设备与个人设置)、[登录换机](references/workspace-patterns.md#登录换机)、[添加来源](references/workspace-patterns.md#添加来源)、[模型选择与继承](references/workspace-patterns.md#模型选择与继承)、[MCP 服务](references/workspace-patterns.md#mcp-服务)和[运营管理](references/workspace-patterns.md#运营管理)。
+- [跨端导航](references/cross-platform-craft.md#导航与布局)区分手机底栏、大屏侧栏与折叠切换。同篇查窗口、原生控件和表单。
+- [主会话与话题](references/workspace-patterns.md#主会话与话题)、[输入与浮层](references/workspace-patterns.md#对话底部与异步活动)、[消息反馈](references/workspace-patterns.md#消息反馈)和[任务动态](references/workspace-patterns.md#任务与动态)。
+- [设备与个人设置](references/workspace-patterns.md#设备与个人设置)、[登录换机](references/workspace-patterns.md#登录换机)、[添加来源](references/workspace-patterns.md#添加来源)、[模型选择](references/workspace-patterns.md#模型选择与继承)、[MCP 服务](references/workspace-patterns.md#mcp-服务)和[运营管理](references/workspace-patterns.md#运营管理)。
 
 ## 实现与评审
 
