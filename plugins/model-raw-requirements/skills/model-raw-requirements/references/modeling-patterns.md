@@ -1,13 +1,5 @@
 # Business Modeling Patterns
 
-## Contents
-
-- Source arbitration
-- Model contracts
-- Cross-model consistency
-- Common failure modes
-- Default deliverable shape
-
 ## Source arbitration
 
 Use this precedence only as a starting heuristic; preserve unresolved conflict when authority is unclear.
@@ -50,7 +42,7 @@ Show who exchanges which business message and in what order.
 
 ### State machine
 
-Create one state machine per aggregate that owns a lifecycle.
+Keep independent lifecycles separate when a state model is needed.
 
 - Use durable fact names such as `PendingReview`, `Accepted`, or `Archived`.
 - Label transitions with business events and important guards.
@@ -101,40 +93,3 @@ Verify these mappings:
 - Every entity status belongs to the correct aggregate state machine.
 - Every exception branch has a terminal, retry, reassignment, escalation, or manual fallback.
 - Every external integration has independent delivery/receipt semantics.
-
-## Common failure modes
-
-- Copying source prose into diagrams without resolving contradictions.
-- Treating architecture automation as approved business authority.
-- Using one universal status for a case plus all of its tasks and channels.
-- Equating algorithm confidence with a final business conclusion.
-- Equating notification delivery with human acceptance or real-world completion.
-- Losing original evidence or analysis when a later result arrives.
-- Creating duplicate cases for follow-up observations of the same real-world incident.
-- Burying thresholds, permissions, and future scope inside narrative instead of decision items.
-- Modeling database tables before understanding the business lifecycle.
-
-## Required OKF deliverable shape
-
-Create or update an OKF v0.3 bundle directly under the target documentation root (default `docs/`, without nesting an extra `okf/` subdirectory unless the project already uses one). Use this as a starting shape and add only concepts required by the project:
-
-```text
-docs/
-  index.md
-  log.md
-  project.md
-  requirements/
-    index.md
-    business-process.md
-    sequence-model.md
-    state-machines.md
-    business-rules.md
-  data-models/
-    index.md
-    domain-model.md
-  references/
-    index.md
-    source-materials.md
-```
-
-Keep model files focused and cross-linked. Follow `okf-generate` (OKF v0.3) for frontmatter, provenance `sources` and footnotes, indexes, log ordering, relative body links, compatibility, and validation. Existing non-OKF documentation may be cited or summarized as source material but must not replace this bundle structure.

@@ -3,21 +3,14 @@ name: okf-audit
 description: Audit and optionally refine a Chinese-first Open Knowledge Format (OKF) v0.3 documentation bundle (and companion READMEs) for code-to-doc drift, concise positive phrasing, removal of historical/process noise and one-off acceptance diaries, preservation of critical architectural/security redlines, and cross-file consistency. Part 3 of the OKF v0.3 suite alongside okf-generate (write/validate) and okf-consume (read-only Q&A). Use when asked to review documentation quality, check whether docs drifted from code, clean up verbose or AI-generated docs, or enforce team writing standards.
 license: MIT
 metadata:
-  version: "0.3.2"
+  version: "0.3.3"
   spec: "OKF v0.3"
   publisher: antu58
 ---
 
 # OKF v0.3 项目文档质量与一致性检验
 
-本 Skill 是 OKF v0.3 三件套的第三部分，负责检验项目文档的**内容质量、表达清晰度与代码一致性**，补齐格式校验脚本无法判断的语义与风格盲区。
-
-- **三件套分工**：
-  - `okf-generate`：创建、更新、迁移与结构合规校验（管“格式对不对”）
-  - `okf-consume`：只读检索与带可信度/时效的问答（管“怎么查”）
-  - `okf-audit`：内容偏移、过程噪音、红线保护与跨文件一致性检验（管“写得好不好、和代码对不对得上”）
-- 检验细则与改写范例：[references/rubric.md](references/rubric.md)
-- 默认使用**简体中文**输出巡检结论与改写结果（用户明确要求其他语言时除外）。
+默认只读，中文报告。明确获准修正时才改写。先比对项目实际入口和规则，按需查[判据](references/rubric.md)。
 
 ## 核心检验原则
 
@@ -27,19 +20,9 @@ metadata:
 4. **结论先行，精炼紧凑**：开篇直奔定位与核心契约，同一事实在权威概念文档写清，其余文件用链接引用，避免跨文件重复或互相矛盾。
 5. **诚实联动 OKF 元数据**：不伪造 `verified`；仅在实质修改语义时更新 `generated`，纯排版与措辞精简不无故篡改原署名；索引简介可准确精简 `description`。
 
-## 两种工作模式
+## 初筛
 
-- **巡检报告模式（默认，只读）**：当用户要求“检查一下文档有没有偏移/问题”“做一次文档质量评审”时，**不修改文件**，输出分级问题清单与明确改法。
-- **检验并修复模式（读写）**：当用户明确要求“检查并修正”“顺手把文档精简对齐”时，按本 Skill 标准直接修改，同步更新受影响的 `index.md`、`README.md` 和 `log.md`，并完成校验后汇报。
-
-## 执行步骤
-
-### 1. 明确范围与现状基线
-
-1. 定位目标 OKF 知识包根目录（以带 Frontmatter 的根 `index.md` 为准，通常直接就是项目 `docs/` 或各模块 `docs/`，无需额外套一层 `okf/` 子目录；核心规范为目标目录根的 `index.md` 与每篇概念文档的头尾元数据/来源脚注）以及配套入口文档（仓库根目录 `README.md`、各客户端或子模块 `README.md`）。
-2. 快速盘点代码与配置现状（如目录结构、关键路由/配置、部署编排、最近核心提交），作为检验文档是否偏移的真实基线。
-
-### 2. 运行自动初筛脚本
+定位带 OKF 元数据的根索引、相关 README 和真实调用点。
 
 从本 Skill 目录运行轻量启发式扫描脚本，快速收集客观信号：
 
@@ -47,7 +30,7 @@ metadata:
 python3 "$SKILL_DIR/scripts/audit.py" "$BUNDLE_ROOT" --repo-root "$REPO_ROOT"
 ```
 
-`--json` 输出结构化结果。`--strict` 拦高、中级问题。简介措辞差异只提示一次，需复核语义。漏收概念、缺失目录索引仍会拦。
+`--json` 输出结构化结果。`--strict` 拦高、中级问题。简介由人核对权限与例外，脚本不按字面或篇幅打分。漏收概念、缺失目录索引仍会拦。
 
 若同环境存在 `okf-generate` 的 `validate.py`，同时执行一次严格规范校验，把结构问题纳入同一份巡检结论：
 
@@ -55,34 +38,8 @@ python3 "$SKILL_DIR/scripts/audit.py" "$BUNDLE_ROOT" --repo-root "$REPO_ROOT"
 python3 "$OKF_GENERATE_DIR/scripts/validate.py" --strict "$BUNDLE_ROOT"
 ```
 
-### 3. 五维度人工语义复核
+## 复核
 
-结合脚本线索与仓库真实代码，按以下五个维度逐项核查（细则与范例见 [references/rubric.md](references/rubric.md)）：
-
-1. **代码与文档一致性（防偏移）**
-   - 新增的核心能力、端口、认证方式、默认地址、配置项或客户端行为是否漏记；
-   - 已移除或改名的入口、脚本、模块是否还残留在正文、表格或 README 导航中；
-   - 架构关键原则（如调度链路、权限边界、单点事实源）是否清晰固化，防止后续开发写偏。
-2. **正向表达与去过程噪音（防流水账）**
-   - 精简过程描述，保留仍有效的兼容期限、退出条件和错题来由。
-   - 清理正文中的一次性验收日志（如具体某天的测试通过条数、临时排查经过、阶段性剩余待办）；历史变更统一归入 `log.md`。
-   - 对每处否定句做“红线甄别”：属于安全、权限、数据保护、架构底线的保留；属于对旧实现碎碎念的删除或改写为正向描述。
-3. **目标清晰与边界分明**
-   - 首段是否在 1~3 句内讲清概念定位与核心职责；
-   - 「已落地能力」与「未来规划」是否明确分区或标注，不存在把规划写成现状的误导。
-4. **结构精炼与跨文件一致**
-   - 根目录 `index.md` 与各子目录 `index.md` 的条目简介是否与目标文档 `description` 同义。允许准确精简，保留权限、范围与例外。
-   - 概念文件是否全部被对应目录 `index.md` 收录，仓库 `README.md` 是否准确指向核心文档；
-   - 同一契约或配置是否在多篇文档重复拷贝并产生数值/口径漂移；单篇文档是否因堆砌过程细节而过于冗长。
-5. **元数据与来源规范联动**
-   - 检查 `status`（`draft` / 缺省 `stable` / `deprecated`）、`sources` 与正文 `[^id]` 脚注绑定是否完整；
-   - 检查是否存在刚改写语义却未提醒重新核验的 `verified` 过期文档。
-
-### 4. 输出巡检结论（或完成修复与复验）
-
-- **巡检报告模式**：结论先行，按 **高（偏移/误导/硬错误）→ 中（过程噪音/流水账/摘要漂移）→ 低（精简建议）** 分级列出问题，每条给清「文件路径 + 问题说明 + 建议改法」。
-- **检验并修复模式**：
-  1. 逐项修正高/中优先级问题，精简冗余表述，保持红线完整；
-  2. 同步更新变动目录的 `index.md`、必要的 `README.md` 与 `log.md`（倒序置顶、简洁一行）；
-  3. 重新运行 `audit.py` 与 `validate.py --strict`，确认高/中优先级问题清零、结构校验 `0 errors / 0 warnings`；
-  4. 用精炼中文汇总发现的偏移与修正点、校验结果及任何待人工确认的边界。
+- 沿同一示例核生产、消费、授权和撤回。先查会让人做错事的差异，尤其是已删除入口、旧默认、命令和权限。规划与现状分清。
+- 复核索引与正文的主体、条件和例外。同一约束只写一次。绑定 `sources` 与脚注，标出过期核验。删流水账时保留仍有效的兼容期限和决策依据。
+- 按风险给出位置、实际影响与最小改法。获准后同步受影响的索引、README 和简短倒序日志，重跑结构和内容检查。说明剩余分歧与未验证范围。

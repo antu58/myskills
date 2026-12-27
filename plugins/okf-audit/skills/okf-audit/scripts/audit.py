@@ -5,8 +5,7 @@ Checks signals that structural validators cannot catch:
   - Q101: Historical/process comparison noise ("以前/本次重构/替代旧版...")
   - Q102: One-off acceptance diary / progress-report phrasing in concept body
   - Q103: Potential unnecessary negative phrasing (review whether redline or noise)
-  - Q201: Index summary drift or unlisted concept files in directory index.md
-  - Q202: Overly long non-code concept body (candidate for tightening/splitting)
+  - Q201: Missing directory index or unlisted concept files
   - Q203: Missing description or unreferenced sources in concept body
   - Q204: Repository README missing link/reference to OKF bundle (when --repo-root given)
 
@@ -229,19 +228,6 @@ def audit_markdown_text(
     if not is_concept:
         return
 
-    # Q202: Length check (non-empty, non-code lines)
-    substantive_lines = [l for _, l in non_code if l.strip()]
-    if len(substantive_lines) > 220:
-        findings.append(
-            Finding(
-                code="Q202",
-                severity="low",
-                path=rel,
-                line=None,
-                message=f"概念正文非代码行数较多（{len(substantive_lines)} 行），建议检查是否可精简或按概念拆分",
-            )
-        )
-
     # Q203: Missing description or unbound sources
     fm_dict = fm or {}
     desc = str(fm_dict.get("description") or "").strip()
@@ -276,16 +262,12 @@ def audit_markdown_text(
             )
 
 
-def normalize_summary(text: str) -> str:
-    return re.sub(r"\s+", " ", text.strip()).rstrip("。.!！")
-
-
 def audit_indexes(
     bundle_root: Path,
-    concepts: dict[Path, dict[str, Any]],
+    concepts: set[Path],
     findings: list[Finding],
 ) -> None:
-    """Check each directory's index.md against concept files and their descriptions."""
+    """Check that each concept is reachable from its directory index."""
     dirs_with_concepts: dict[Path, list[Path]] = {bundle_root: []}
     for concept_path in concepts:
         dirs_with_concepts.setdefault(concept_path.parent, []).append(concept_path)
@@ -308,7 +290,7 @@ def audit_indexes(
         _, idx_body, idx_start = parse_frontmatter(index_text)
         linked_targets = set()
 
-        for line_no, line in iter_non_code_lines(idx_body, idx_start):
+        for _, line in iter_non_code_lines(idx_body, idx_start):
             m = INDEX_ITEM_RE.match(line)
             if not m:
                 continue
@@ -317,20 +299,7 @@ def audit_indexes(
                 continue
             base = bundle_root if raw_target.startswith("/") else directory
             target_path = (base / raw_target.lstrip("/")).resolve()
-            summary = (m.group(3) or "").strip()
             linked_targets.add(target_path)
-            description = str(concepts.get(target_path, {}).get("description") or "").strip()
-            if description and summary and normalize_summary(summary) != normalize_summary(description):
-                findings.append(
-                    Finding(
-                        code="Q201",
-                        severity="low",
-                        path=rel_display(index_path, bundle_root),
-                        line=line_no,
-                        message=f"请复核简介是否准确精简了「{description}」",
-                        excerpt=summary,
-                    )
-                )
 
         for concept_path in sorted(concept_files):
             if concept_path.resolve() not in linked_targets:
@@ -383,7 +352,7 @@ def audit_repo_readmes(bundle_root: Path, repo_root: Path, findings: list[Findin
 
 def run_audit(bundle_root: Path, repo_root: Path | None) -> tuple[int, list[Finding]]:
     findings: list[Finding] = []
-    concepts: dict[Path, dict[str, Any]] = {}
+    concepts: set[Path] = set()
     scanned_files = 0
 
     for dirpath, dirnames, filenames in os.walk(bundle_root):
@@ -400,7 +369,7 @@ def run_audit(bundle_root: Path, repo_root: Path | None) -> tuple[int, list[Find
             fm, body, body_start = parse_frontmatter(text)
             is_concept = bool(fm and str(fm.get("type") or "").strip()) and fname != "index.md"
             if is_concept:
-                concepts[path.resolve()] = fm or {}
+                concepts.add(path.resolve())
             if fname != "index.md":
                 audit_markdown_text(path, bundle_root, is_concept, fm, body, body_start, findings)
 

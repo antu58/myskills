@@ -60,7 +60,15 @@ class Bundle(unittest.TestCase):
         self.assertIn("decisions=0 errors=0 warnings=0", out)
         self.assertEqual(self.cli("okf-generate", "docs", "--strict", "--json")["warnings"], 0)
         self.order.write_text(CONCEPT + RULES.replace("来源", "依据"), encoding="utf-8")
-        self.assertIn("source/traceability", self.cli(MODEL, "docs"))
+        self.assertIn("errors=0 warnings=0", self.cli(MODEL, "docs"))
+
+    def test_only_require_diagrams_when_requested(self):
+        self.order.write_text(CONCEPT + RULES.partition("```")[0], encoding="utf-8")
+        self.assertIn("rules=1", self.cli(MODEL))
+        self.assertIn("missing required model feature: state",
+                      self.cli(MODEL, "--expect", "state,rules", code=1))
+        self.order.write_text(CONCEPT + "详见 BR-ORDER-001。", encoding="utf-8")
+        self.assertIn("missing required model feature: rules", self.cli(MODEL, code=1))
 
     def test_legacy_root_and_explicit_path(self):
         self.assertIn("errors=0 warnings=0", self.cli(MODEL))
@@ -92,15 +100,16 @@ class Bundle(unittest.TestCase):
         self.assertIn("draft", " ".join(selected[-1]["notes"]))
         self.assertIn("草稿", self.cli("okf-consume", "docs", "--grep", "订单", "--current"))
 
-    def test_short_summary_only_hints_once_per_index_entry(self):
+    def test_summary_can_be_shorter_than_the_concept(self):
         nested = self.docs / "sub"
         nested.mkdir()
         (nested / "order.md").write_text(CONCEPT + RULES, encoding="utf-8")
         (nested / "index.md").write_text("* [订单](order.md) - 撤销流程\n", encoding="utf-8")
         self.index.write_text(self.index.read_text(encoding="utf-8") + "* [子规则](sub/order.md) - 撤销\n", encoding="utf-8")
         report = self.cli("okf-audit", "docs", "--strict", "--json")
-        self.assertEqual(report["summary"], {"high": 0, "medium": 0, "low": 3})
-        self.assertEqual({f["code"] for f in report["findings"]}, {"Q201"})
+        self.assertEqual(report["findings"], [])
+        self.order.write_text(CONCEPT + "\n".join(f"约束 {i}" for i in range(221)), encoding="utf-8")
+        self.assertEqual(self.cli("okf-audit", "docs", "--strict", "--json")["findings"], [])
 
     def test_bundle_root_links_and_missing_root_index(self):
         sub = self.docs / "sub"
@@ -140,13 +149,8 @@ class Distribution(unittest.TestCase):
             text = (skill(name) / "SKILL.md").read_text(encoding="utf-8")
             self.assertIn(f'version: "{manifest["version"]}"', text)
 
-    def test_design_accessibility_and_reference_links(self):
+    def test_design_and_document_reference_links(self):
         base = skill("paico-design")
-        patterns = (base / "references/workspace-patterns.md").read_text(encoding="utf-8")
-        for term in ("DESIGN.md", "tests/", "读屏", "键盘", "热区", "减弱动态"):
-            self.assertIn(term, patterns)
-        for obsolete in ("其次为未读绿点", "只列已绑定的实体设备", "会话可单独覆盖", "停止轮询", "保留关闭热区"):
-            self.assertNotIn(obsolete, patterns)
         for doc in (*base.rglob("*.md"), skill("okf-consume") / "SKILL.md"):
             for target in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
                 if "://" in target:

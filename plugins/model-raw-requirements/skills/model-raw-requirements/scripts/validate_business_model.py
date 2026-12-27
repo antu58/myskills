@@ -15,11 +15,8 @@ FEATURE_PATTERNS = {
     "sequence": re.compile(r"```mermaid\s+sequenceDiagram\b", re.IGNORECASE),
     "state": re.compile(r"```mermaid\s+stateDiagram(?:-v2)?\b", re.IGNORECASE),
     "erd": re.compile(r"```mermaid\s+erDiagram\b", re.IGNORECASE),
-    "rules": re.compile(r"\bBR-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}\b"),
 }
 
-RULE_ID = re.compile(r"\bBR-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}\b")
-DECISION_ID = re.compile(r"\bDQ-\d{3}\b")
 RULE_DEFINITION = re.compile(
     r"(?m)^\s*(?:#{1,6}\s+|\|\s*|[-*]\s+\*{0,2})"
     r"(BR-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3})\b"
@@ -36,8 +33,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("root", nargs="?", type=Path, help="Markdown file or bundle root (default: docs or existing docs/okf)")
     parser.add_argument(
         "--expect",
-        default="process,sequence,state,erd,rules",
-        help="Comma-separated required features: process,sequence,state,erd,rules",
+        default="rules",
+        help="Required features (default: rules). Add process,sequence,state,erd when needed",
     )
     return parser.parse_args()
 
@@ -89,16 +86,15 @@ def main() -> int:
     files = markdown_files(root)
     model_root = root if root.is_dir() else root.parent
     errors: list[str] = []
-    warnings: list[str] = []
 
     if not files:
         print(f"ERROR: no Markdown files found under {root}")
         return 1
 
-    texts: dict[Path, str] = {}
+    texts: list[str] = []
     for path in files:
         text = path.read_text(encoding="utf-8")
-        texts[path] = text
+        texts.append(text)
         if text.count("```") % 2:
             errors.append(f"{path.relative_to(model_root)}: unmatched fenced code block")
 
@@ -116,18 +112,17 @@ def main() -> int:
                     f"{path.relative_to(model_root)}: broken Markdown link {target}"
                 )
 
-    combined = "\n".join(texts.values())
+    combined = "\n".join(texts)
     expected = [item.strip() for item in args.expect.split(",") if item.strip()]
-    unknown = sorted(set(expected) - set(FEATURE_PATTERNS))
+    patterns = dict(FEATURE_PATTERNS, rules=RULE_DEFINITION)
+    unknown = sorted(set(expected) - set(patterns))
     if unknown:
         errors.append(f"unknown --expect feature(s): {', '.join(unknown)}")
     for feature in expected:
-        pattern = FEATURE_PATTERNS.get(feature)
+        pattern = patterns.get(feature)
         if pattern and not pattern.search(combined):
             errors.append(f"missing required model feature: {feature}")
 
-    mentioned_rule_ids = RULE_ID.findall(combined)
-    mentioned_decision_ids = DECISION_ID.findall(combined)
     rule_ids = RULE_DEFINITION.findall(combined)
     decision_ids = DECISION_DEFINITION.findall(combined)
     for identifier, count in Counter(rule_ids).items():
@@ -137,17 +132,12 @@ def main() -> int:
         if count > 1:
             errors.append(f"duplicate decision ID: {identifier} ({count} occurrences)")
 
-    if not re.search(r"(source|来源|引用|traceab)", combined, re.IGNORECASE):
-        warnings.append("no obvious source/traceability section found")
-
     for message in errors:
         print(f"ERROR: {message}")
-    for message in warnings:
-        print(f"WARN: {message}")
     print(
-        f"SUMMARY: files={len(files)} rules={len(set(rule_ids or mentioned_rule_ids))} "
-        f"decisions={len(set(decision_ids or mentioned_decision_ids))} "
-        f"errors={len(errors)} warnings={len(warnings)}"
+        f"SUMMARY: files={len(files)} rules={len(set(rule_ids))} "
+        f"decisions={len(set(decision_ids))} "
+        f"errors={len(errors)} warnings=0"
     )
     return 1 if errors else 0
 
