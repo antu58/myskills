@@ -15,10 +15,11 @@
 | `suben`（溯本） | 主动调用后以第一性原理审视问题，补足领域知识与原始证据，比较方案并独立验证；实施决策由用户确定。 | 重新定义问题、追溯系统因果、评估方案及长期代价。 |
 | [PaiCo设计风格](plugins/paico-design/skills/paico-design/SKILL.md)（`paico-design`） | 极微冷灰双画布、浅深主题和原生导航，覆盖 Web、Electron、iOS / iPadOS 和 Android。 | 设计与评审会话、异步任务、项目、设备、账号授权、模型选择和 MCP 服务。 |
 
-**迁移说明**：工程测试与工程运维已移至独立仓库，不再由此 Marketplace 分发。已安装旧插件的用户请先卸载旧版，再按需安装：
+工程架构与工程测试由独立仓库分发：
+
+- [工程架构 · `antu58/engineering-arch`](https://github.com/antu58/engineering-arch)：`npx skills add antu58/engineering-arch`
 
 - [工程测试 · `antu58/engineering-test`](https://github.com/antu58/engineering-test)：`npx skills add antu58/engineering-test`
-- [工程运维 · `antu58/engineering-ops`](https://github.com/antu58/engineering-ops)：`npx skills add antu58/engineering-ops`
 
 ## 首次安装
 
