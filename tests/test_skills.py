@@ -149,18 +149,17 @@ class Distribution(unittest.TestCase):
             text = (skill(name) / "SKILL.md").read_text(encoding="utf-8")
             self.assertIn(f'version: "{manifest["version"]}"', text)
 
-    def test_design_and_document_reference_links(self):
-        base = skill("paico-design")
-        for doc in (*base.rglob("*.md"), skill("okf-consume") / "SKILL.md"):
-            for target in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
-                if "://" in target:
-                    continue
-                path, _, anchor = target.partition("#")
-                linked = doc.parent / path if path else doc
-                self.assertTrue(linked.is_file(), target)
-                if anchor:
-                    headings = re.findall(r"^#+ (.*)$", linked.read_text(encoding="utf-8"), re.M)
-                    self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings], target)
+    def test_okf_consume_reference_links(self):
+        doc = skill("okf-consume") / "SKILL.md"
+        for target in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
+            if "://" in target:
+                continue
+            path, _, anchor = target.partition("#")
+            linked = doc.parent / path if path else doc
+            self.assertTrue(linked.is_file(), target)
+            if anchor:
+                headings = re.findall(r"^#+ (.*)$", linked.read_text(encoding="utf-8"), re.M)
+                self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings], target)
 
 
 if __name__ == "__main__":

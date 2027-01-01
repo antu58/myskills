@@ -63,18 +63,6 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Productivity"
-    },
-    {
-      "name": "paico-design",
-      "source": {
-        "source": "local",
-        "path": "./plugins/paico-design"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Design"
     }
   ]
 }

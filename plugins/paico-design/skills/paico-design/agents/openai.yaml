@@ -1,4 +1,0 @@
-interface:
-  display_name: "PaiCo设计风格"
-  short_description: "设计和评审极微冷灰的跨端工作台、异步会话、账号与模型选择"
-  default_prompt: "使用 $paico-design 按 PaiCo设计风格评审会话页，检查浅深主题、键盘操作和异步状态切换时的阅读位置。"
